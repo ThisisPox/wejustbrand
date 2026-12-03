@@ -42,6 +42,304 @@
   <body class="bg-black text-white antialiased selection:bg-[#E60000] selection:text-white overflow-x-clip">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Fixed Interactive Background Red Ball behind content -->
+    <div
+      id="wjb-ball"
+      aria-hidden="true"
+      style="
+        position: fixed;
+        top: 10vh;
+        left: calc(50% - 45px);
+        width: 90px;
+        height: 90px;
+        background-color: #E11D2E;
+        border-radius: 50%;
+        opacity: 0.18;
+        z-index: 1;
+        pointer-events: auto;
+        touch-action: none;
+        cursor: grab;
+        will-change: transform;
+        box-shadow: 0 0 48px rgba(225, 29, 46, 0.35);
+      "
+    ></div>
+
+    <script>
+      window.addEventListener('load', function () {
+        console.log('WJB BALL LOADED');
+
+        var ball = document.getElementById('wjb-ball');
+        var g = window.gsap;
+        var ST = window.ScrollTrigger;
+        var Drag = window.Draggable;
+        var Inertia = window.InertiaPlugin;
+
+        if (!ball || !g || !ST || !Drag) return;
+
+        g.registerPlugin(ST, Drag);
+        if (Inertia) g.registerPlugin(Inertia);
+        ST.config({ ignoreMobileResize: true });
+
+        var state = {
+          scrollY: 0,
+          bounceY: 0,
+          stretchY: 1,
+          stretchX: 1,
+          footerScale: 1,
+          inFooter: false,
+          userBusy: false,
+        };
+
+        var stopTimer = null;
+        var tickerFn = null;
+        var lastKnownScroll = window.scrollY;
+        var lastMoveTime = performance.now();
+        var lastPx = 0;
+        var lastPy = 0;
+        var trackVx = 0;
+        var trackVy = 0;
+
+        function applyBallTransform() {
+          if (state.userBusy) return;
+          g.set(ball, {
+            x: 0,
+            y: state.scrollY + state.bounceY,
+            scaleX: state.footerScale * state.stretchX,
+            scaleY: state.footerScale * state.stretchY,
+            force3D: true,
+          });
+        }
+
+        function stopTicker() {
+          if (tickerFn) {
+            g.ticker.remove(tickerFn);
+            tickerFn = null;
+          }
+        }
+
+        function triggerStopBounce(dirSign) {
+          g.killTweensOf(state, 'bounceY,stretchX,stretchY');
+          var s = dirSign >= 0 ? -1 : 1;
+          g.timeline({
+            onUpdate: applyBallTransform,
+          })
+            .to(state, { bounceY: 0, stretchX: 1.24, stretchY: 0.78, duration: 0.1, ease: 'power2.out' })
+            .to(state, { bounceY: s * 38, stretchX: 0.88, stretchY: 1.15, duration: 0.2, ease: 'power2.out' })
+            .to(state, { bounceY: 0, stretchX: 1.16, stretchY: 0.86, duration: 0.16, ease: 'power2.in' })
+            .to(state, { bounceY: s * 16, stretchX: 0.94, stretchY: 1.07, duration: 0.14, ease: 'power2.out' })
+            .to(state, { bounceY: 0, stretchX: 1, stretchY: 1, duration: 0.24, ease: 'bounce.out' });
+        }
+
+        function initTriggers() {
+          // Scroll down -> ball falls down; Scroll up -> ball rises
+          ST.create({
+            trigger: document.documentElement,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.15,
+            onUpdate: function (self) {
+              var maxTravel = Math.max(120, window.innerHeight * 0.68);
+              state.scrollY = self.progress * maxTravel;
+
+              if (state.userBusy) return;
+
+              var curScroll = window.scrollY;
+              var moved = Math.abs(curScroll - lastKnownScroll) >= 1;
+              lastKnownScroll = curScroll;
+
+              if (moved && !state.inFooter) {
+                var speed = Math.min(1, Math.abs(self.getVelocity()) / 2400);
+                state.stretchY = 1 + speed * 0.24;
+                state.stretchX = 1 / Math.sqrt(state.stretchY);
+                g.killTweensOf(state, 'bounceY');
+                state.bounceY = 0;
+
+                if (stopTimer) clearTimeout(stopTimer);
+                stopTimer = setTimeout(function () {
+                  if (!state.userBusy && !state.inFooter) {
+                    triggerStopBounce(self.direction);
+                  }
+                }, 130);
+              }
+
+              applyBallTransform();
+            },
+          });
+
+          // Footer landing: grow to scale 1.3 like it landed
+          var footerTarget =
+            document.getElementById('outro') ||
+            document.querySelector('footer');
+
+          if (footerTarget) {
+            ST.create({
+              trigger: footerTarget,
+              start: 'top 80%',
+              onEnter: function () {
+                state.inFooter = true;
+                if (stopTimer) clearTimeout(stopTimer);
+                g.killTweensOf(state, 'bounceY,stretchX,stretchY,footerScale');
+                g.timeline({ onUpdate: applyBallTransform })
+                  .to(state, {
+                    footerScale: 1.38,
+                    bounceY: 10,
+                    stretchX: 1.18,
+                    stretchY: 0.85,
+                    duration: 0.22,
+                    ease: 'power2.in',
+                  })
+                  .to(state, {
+                    footerScale: 1.3,
+                    bounceY: 0,
+                    stretchX: 1,
+                    stretchY: 1,
+                    duration: 0.45,
+                    ease: 'bounce.out',
+                  });
+              },
+              onLeaveBack: function () {
+                state.inFooter = false;
+                g.to(state, {
+                  footerScale: 1,
+                  bounceY: 0,
+                  stretchX: 1,
+                  stretchY: 1,
+                  duration: 0.35,
+                  ease: 'power2.out',
+                  onUpdate: applyBallTransform,
+                });
+              },
+            });
+          }
+
+          ST.refresh();
+        }
+
+        // Wait a short beat for React mount so #outro / full page height is measurable
+        setTimeout(initTriggers, 180);
+
+        // Draggable + toss with screen-edge bounces
+        if (Inertia) Inertia.track(ball, 'x,y');
+
+        Drag.create(ball, {
+          type: 'x,y',
+          allowEventDefault: false,
+          onPress: function () {
+            stopTicker();
+            g.killTweensOf(ball);
+            g.killTweensOf(state, 'bounceY,stretchX,stretchY');
+            state.userBusy = true;
+            ball.style.cursor = 'grabbing';
+            lastMoveTime = performance.now();
+            lastPx = Number(g.getProperty(ball, 'x')) || 0;
+            lastPy = Number(g.getProperty(ball, 'y')) || 0;
+            trackVx = 0;
+            trackVy = 0;
+            g.to(ball, { opacity: 0.4, duration: 0.15, ease: 'power2.out' });
+          },
+          onDrag: function () {
+            var now = performance.now();
+            var dt = Math.max(8, now - lastMoveTime) / 1000;
+            var cx = this.x;
+            var cy = this.y;
+            trackVx = (cx - lastPx) / dt;
+            trackVy = (cy - lastPy) / dt;
+            lastPx = cx;
+            lastPy = cy;
+            lastMoveTime = now;
+          },
+          onRelease: function () {
+            ball.style.cursor = 'grab';
+            var vx = Inertia ? Inertia.getVelocity(ball, 'x') || trackVx : trackVx;
+            var vy = Inertia ? Inertia.getVelocity(ball, 'y') || trackVy : trackVy;
+
+            vx = g.utils.clamp(-2200, 2200, vx);
+            vy = g.utils.clamp(-2200, 2200, vy);
+
+            function settleHome() {
+              stopTicker();
+              g.to(ball, {
+                x: 0,
+                y: state.scrollY,
+                scaleX: state.footerScale,
+                scaleY: state.footerScale,
+                opacity: 0.18,
+                duration: 0.9,
+                ease: 'bounce.out',
+                force3D: true,
+                overwrite: true,
+                onComplete: function () {
+                  state.userBusy = false;
+                  applyBallTransform();
+                },
+              });
+            }
+
+            if (Math.hypot(vx, vy) < 110) {
+              settleHome();
+              return;
+            }
+
+            var posX = Number(g.getProperty(ball, 'x')) || 0;
+            var posY = Number(g.getProperty(ball, 'y')) || 0;
+            var rect = ball.getBoundingClientRect();
+            var originLeft = rect.left - posX;
+            var originTop = rect.top - posY;
+            var sizeW = rect.width || 90;
+            var sizeH = rect.height || 90;
+            var elapsed = 0;
+
+            stopTicker();
+            tickerFn = function () {
+              var ratio = g.ticker.deltaRatio(60);
+              var dt = Math.min(0.032, ratio / 60);
+              elapsed += dt;
+
+              posX += vx * dt;
+              posY += vy * dt;
+
+              var damping = Math.pow(0.98, ratio);
+              vx *= damping;
+              vy *= damping;
+
+              var minX = -originLeft;
+              var maxX = window.innerWidth - sizeW - originLeft;
+              var minY = -originTop;
+              var maxY = window.innerHeight - sizeH - originTop;
+
+              if (posX <= minX) {
+                posX = minX;
+                vx = Math.abs(vx) * 0.78;
+                g.fromTo(ball, { scaleX: 0.76, scaleY: 1.24 }, { scaleX: 1, scaleY: 1, duration: 0.3, ease: 'elastic.out(1,0.5)', overwrite: 'auto' });
+              } else if (posX >= maxX) {
+                posX = maxX;
+                vx = -Math.abs(vx) * 0.78;
+                g.fromTo(ball, { scaleX: 0.76, scaleY: 1.24 }, { scaleX: 1, scaleY: 1, duration: 0.3, ease: 'elastic.out(1,0.5)', overwrite: 'auto' });
+              }
+
+              if (posY <= minY) {
+                posY = minY;
+                vy = Math.abs(vy) * 0.78;
+                g.fromTo(ball, { scaleX: 1.24, scaleY: 0.76 }, { scaleX: 1, scaleY: 1, duration: 0.3, ease: 'elastic.out(1,0.5)', overwrite: 'auto' });
+              } else if (posY >= maxY) {
+                posY = maxY;
+                vy = -Math.abs(vy) * 0.78;
+                g.fromTo(ball, { scaleX: 1.24, scaleY: 0.76 }, { scaleX: 1, scaleY: 1, duration: 0.3, ease: 'elastic.out(1,0.5)', overwrite: 'auto' });
+              }
+
+              g.set(ball, { x: posX, y: posY, force3D: true });
+
+              if (Math.hypot(vx, vy) < 60 || elapsed > 1.6) {
+                settleHome();
+              }
+            };
+
+            g.ticker.add(tickerFn);
+          },
+        });
+      });
+    </script>
   </body>
 </html>
 

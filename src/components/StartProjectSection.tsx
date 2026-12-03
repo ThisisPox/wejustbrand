@@ -4,6 +4,7 @@ import {
   Check,
   Globe,
   Layers,
+  Mail,
   PenTool,
   Share2,
   ShoppingBag,
@@ -13,6 +14,7 @@ import { MagneticButton } from './MagneticButton';
 import { ShineCta } from './GsapInteractive';
 
 const WHATSAPP_BASE = 'https://wa.me/27678541485';
+const STUDIO_EMAIL = 'teamwejustbrand@gmail.com';
 
 const SERVICE_OPTIONS = [
   { id: 'Website Design', label: 'Website Design', Icon: Globe },
@@ -38,9 +40,10 @@ export const StartProjectSection: React.FC = () => {
   const [budget, setBudget] = useState('R2,000 - R5,000');
   const [details, setDetails] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const waTriggerRef = useRef<HTMLAnchorElement | null>(null);
+  const emailTriggerRef = useRef<HTMLAnchorElement | null>(null);
 
   const toggleService = (label: string) => {
     setSelectedServices((prev) =>
@@ -59,8 +62,12 @@ export const StartProjectSection: React.FC = () => {
   ].join('\n');
 
   const whatsappSubmitUrl = `${WHATSAPP_BASE}?text=${encodeURIComponent(formattedMessage)}`;
+  const emailSubject = `New Project Enquiry — ${businessName.trim() || name.trim() || 'WE JUST BRAND'}`;
+  const emailSubmitUrl = `mailto:${STUDIO_EMAIL}?subject=${encodeURIComponent(
+    emailSubject
+  )}&body=${encodeURIComponent(formattedMessage)}`;
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
 
@@ -73,11 +80,41 @@ export const StartProjectSection: React.FC = () => {
       return;
     }
 
-    setSubmitted(true);
+    setSubmitting(true);
 
-    window.setTimeout(() => {
-      waTriggerRef.current?.click();
-    }, 50);
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${STUDIO_EMAIL}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          _subject: emailSubject,
+          _template: 'table',
+          Name: name.trim(),
+          Business: businessName.trim() || '-',
+          Phone: phone.trim(),
+          Services: selectedServices.length > 0 ? selectedServices.join(', ') : 'Not specified',
+          Budget: budget,
+          Details: details.trim() || '-',
+        }),
+      });
+
+      setSubmitted(true);
+      if (!response.ok) {
+        window.setTimeout(() => {
+          emailTriggerRef.current?.click();
+        }, 50);
+      }
+    } catch {
+      setSubmitted(true);
+      window.setTimeout(() => {
+        emailTriggerRef.current?.click();
+      }, 50);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -90,16 +127,14 @@ export const StartProjectSection: React.FC = () => {
       id="start-project"
       className="relative w-full bg-transparent py-24 sm:py-32 px-5 sm:px-8 border-t border-white/10"
     >
-      {/* Hidden WhatsApp Handoff Anchor */}
+      {/* Hidden Email Handoff Anchor */}
       <a
-        ref={waTriggerRef}
-        href={whatsappSubmitUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+        ref={emailTriggerRef}
+        href={emailSubmitUrl}
         className="sr-only"
         tabIndex={-1}
       >
-        Send via WhatsApp
+        Send via Email
       </a>
 
       <div className="max-w-6xl mx-auto">
@@ -132,14 +167,25 @@ export const StartProjectSection: React.FC = () => {
                 </div>
 
                 <h3 className="font-display font-black text-2xl sm:text-3xl text-white">
-                  Thanks! We&apos;ll be in touch on WhatsApp soon.
+                  Thanks! Your brief was submitted to {STUDIO_EMAIL}.
                 </h3>
 
                 <p className="text-sm text-white/65 max-w-md mx-auto">
-                  Your project brief is ready. You can also open it directly on WhatsApp below.
+                  We&apos;ll review your details and reply shortly. You can also send directly from your email app or open it on WhatsApp below.
                 </p>
 
-                <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
+                <div className="pt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                  <MagneticButton>
+                    <ShineCta lightSurface>
+                      <a
+                        href={emailSubmitUrl}
+                        className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-display font-bold uppercase tracking-wider text-black transition-colors"
+                      >
+                        <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Send via Email</span>
+                      </a>
+                    </ShineCta>
+                  </MagneticButton>
                   <MagneticButton>
                     <ShineCta>
                       <a
@@ -312,9 +358,10 @@ export const StartProjectSection: React.FC = () => {
                   <ShineCta className="block w-full" lightSurface>
                     <button
                       type="submit"
-                      className="w-full min-h-[56px] rounded-full bg-white hover:bg-white/90 active:scale-[0.99] px-8 py-4 text-base font-display font-black uppercase tracking-wider text-black transition-colors duration-150 cursor-pointer"
+                      disabled={submitting}
+                      className="w-full min-h-[56px] rounded-full bg-white hover:bg-white/90 disabled:opacity-60 active:scale-[0.99] px-8 py-4 text-base font-display font-black uppercase tracking-wider text-black transition-colors duration-150 cursor-pointer"
                     >
-                      Send Project →
+                      {submitting ? 'Sending...' : 'Send Project →'}
                     </button>
                   </ShineCta>
                 </MagneticButton>
@@ -334,10 +381,19 @@ export const StartProjectSection: React.FC = () => {
               <p className="mt-3 text-sm text-white/65 leading-relaxed">
                 Skip the form and chat with WE JUST BRAND directly on WhatsApp. We will respond within 24 hours.
               </p>
-              <div className="mt-6 pt-5 border-t border-white/10 text-sm text-white/80">
+              <div className="mt-6 pt-5 border-t border-white/10 space-y-2 text-sm text-white/80">
                 <div>
                   <span className="text-white/45">WhatsApp:</span>{' '}
                   <span className="font-semibold text-white">+27 67 854 1485</span>
+                </div>
+                <div className="break-all">
+                  <span className="text-white/45">Email:</span>{' '}
+                  <a
+                    href={`mailto:${STUDIO_EMAIL}`}
+                    className="font-semibold text-white hover:underline underline-offset-4"
+                  >
+                    {STUDIO_EMAIL}
+                  </a>
                 </div>
               </div>
             </div>

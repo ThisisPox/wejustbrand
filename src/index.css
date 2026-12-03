@@ -150,13 +150,23 @@
   }
 }
 
-/* Open background areas let pointer pass through to background red ball while text/cards/buttons remain prioritized */
+/* Layer #root above #wjb-ball (z-index: 1) while passing empty space clicks through to the ball */
+#root {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+header,
 main.wjb-passthrough,
 main.wjb-passthrough > section,
 main.wjb-passthrough > div {
   pointer-events: none;
 }
 
+header a,
+header button,
+header nav,
 main.wjb-passthrough a,
 main.wjb-passthrough button,
 main.wjb-passthrough input,

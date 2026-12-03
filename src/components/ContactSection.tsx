@@ -74,6 +74,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onReplayIntro })
             <p className="mt-5 text-sm sm:text-base text-white/65 tracking-wide">
               WhatsApp Direct Line:{' '}
               <span className="text-white font-semibold">+27 67 854 1485</span>
+              {' · '}
+              <a
+                href="mailto:teamwejustbrand@gmail.com"
+                className="text-white font-semibold hover:text-[#E60000] transition-colors break-all"
+              >
+                teamwejustbrand@gmail.com
+              </a>
             </p>
           </BounceDrop>
 
@@ -124,7 +131,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onReplayIntro })
               <WjbImageLogo className="h-10 w-auto shrink-0" />
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-3 tracking-wider uppercase">
+            <div className="flex flex-wrap items-center justify-center gap-3 tracking-wider uppercase text-center">
               <span>MARKETING • GRAPHIC DESIGN • BRANDING</span>
               <span aria-hidden="true">·</span>
               <a
@@ -134,6 +141,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onReplayIntro })
                 className="text-white/80 hover:text-[#E60000] transition-colors font-semibold"
               >
                 +27 67 854 1485
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="mailto:teamwejustbrand@gmail.com"
+                className="text-white/80 hover:text-[#E60000] transition-colors font-semibold lowercase"
+              >
+                teamwejustbrand@gmail.com
               </a>
             </div>
 
