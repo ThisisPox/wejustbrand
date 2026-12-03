@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import gsap, { Draggable, InertiaPlugin } from '../lib/gsap';
+import gsap from '../lib/gsap';
 import { motion } from 'motion/react';
 import { RedCircleLogo, WJB_FULL_HEADLINE_LOGO } from './WjbLogo';
 import { BOUNCY_TAP_MOTION } from './BounceMotion';
@@ -34,7 +34,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 }) => {
   const circleTargetRef = useRef<HTMLDivElement | null>(null);
   const heroTextGroupRef = useRef<HTMLDivElement | null>(null);
-  const dragCardRef = useRef<HTMLDivElement | null>(null);
   const gsapPlayedForKeyRef = useRef<number>(-1);
   const [revealStep, setRevealStep] = useState<number>(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
@@ -291,88 +290,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     return () => ctx.revert();
   }, [revealStep, introKey]);
 
-  // ONE TOSS CARD: "Drag Me" — draggable, spinnable, tossable card that bounces back to place
-  useEffect(() => {
-    const card = dragCardRef.current;
-    if (!card || typeof window === 'undefined') return;
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    InertiaPlugin.track(card, 'x,y');
-    let rot = 0;
-
-    const instances = Draggable.create(card, {
-      type: 'x,y',
-      inertia: true,
-      onPress() {
-        gsap.killTweensOf(card);
-        gsap.to(card, { scale: 1.07, duration: 0.16, ease: 'power2.out', force3D: true });
-      },
-      onDrag() {
-        rot += this.deltaX * 0.9 - this.deltaY * 0.3;
-        gsap.set(card, { rotation: rot, force3D: true });
-      },
-      onRelease() {
-        const vx = gsap.utils.clamp(-1400, 1400, InertiaPlugin.getVelocity(card, 'x') || 0);
-        const vy = gsap.utils.clamp(-1400, 1400, InertiaPlugin.getVelocity(card, 'y') || 0);
-        const speed = Math.hypot(vx, vy);
-
-        if (speed > 95) {
-          const throwX = gsap.utils.clamp(-240, 240, vx * 0.16);
-          const throwY = gsap.utils.clamp(-180, 180, vy * 0.16);
-          const spinAdd = (vx * 0.22 - vy * 0.08);
-          rot += spinAdd;
-
-          gsap
-            .timeline({ overwrite: true })
-            .to(card, {
-              x: `+=${throwX}`,
-              y: `+=${throwY}`,
-              rotation: rot,
-              scale: 1.04,
-              duration: 0.28,
-              ease: 'power2.out',
-              force3D: true,
-            })
-            .to(card, {
-              x: 0,
-              y: 0,
-              rotation: Math.round(rot / 360) * 360,
-              scale: 1,
-              duration: 0.95,
-              ease: 'bounce.out',
-              force3D: true,
-              onComplete: () => {
-                rot = 0;
-                gsap.set(card, { rotation: 0 });
-              },
-            });
-        } else {
-          gsap.to(card, {
-            x: 0,
-            y: 0,
-            rotation: Math.round(rot / 360) * 360,
-            scale: 1,
-            duration: 0.85,
-            ease: 'bounce.out',
-            force3D: true,
-            overwrite: true,
-            onComplete: () => {
-              rot = 0;
-              gsap.set(card, { rotation: 0 });
-            },
-          });
-        }
-      },
-    });
-
-    return () => {
-      InertiaPlugin.untrack(card);
-      instances.forEach((d) => d.kill());
-    };
-  }, []);
-
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (revealStep < 5 || e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -526,21 +443,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   </motion.button>
                 </ShineCta>
               </MagneticButton>
-            </div>
-          </div>
-
-          {/* ONE TOSSABLE CARD: Small interactive "Drag Me" card in hero */}
-          <div
-            className="hero-gsap-stagger mt-6 sm:mt-7"
-            style={{ opacity: 0, transform: 'translateZ(38px)' }}
-          >
-            <div
-              ref={dragCardRef}
-              className="interactive-surface inline-flex items-center gap-2.5 rounded-2xl bg-[#080808] border border-white/25 hover:border-[#E60000] px-4 py-2.5 text-[11px] font-display font-bold uppercase tracking-[0.22em] text-white/90 shadow-[0_14px_34px_rgba(0,0,0,0.85)] cursor-grab active:cursor-grabbing select-none touch-none transition-colors"
-              style={{ willChange: 'transform' }}
-            >
-              <span className="w-2 h-2 rounded-full bg-[#E60000] shrink-0" aria-hidden="true" />
-              <span>Drag Me</span>
             </div>
           </div>
         </div>
