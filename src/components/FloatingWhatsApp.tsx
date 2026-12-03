@@ -21,7 +21,7 @@ export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({ visible }) =
       whileHover={{ scale: 1.08, y: -2 }}
       whileTap={{ scale: 0.94 }}
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-13 h-13 sm:w-14 sm:h-14 inline-flex items-center justify-center rounded-full bg-[#25D366] text-black border border-white/20 shadow-[0_14px_40px_rgba(0,0,0,0.85)] ${
+      className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:bottom-6 sm:right-6 z-40 w-13 h-13 sm:w-14 sm:h-14 inline-flex items-center justify-center rounded-full bg-[#25D366] text-black border border-white/20 shadow-[0_14px_40px_rgba(0,0,0,0.85)] ${
         visible ? 'pointer-events-auto' : 'pointer-events-none'
       }`}
     >

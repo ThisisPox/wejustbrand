@@ -1,8 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import gsap, { ScrollTrigger } from '../lib/gsap';
 
 /**
  * Reusable GSAP Shine Sweep + 1.03 Hover Scale for CTA buttons & links.

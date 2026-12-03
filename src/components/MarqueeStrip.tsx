@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import gsap from '../lib/gsap';
 
 const MARQUEE_TOKENS = ['BRANDING', 'LOGOS', 'WEBSITES'];
 
@@ -25,7 +25,7 @@ const MarqueeSequence: React.FC = () => (
 
 export const MarqueeStrip: React.FC = () => {
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const tweenRef = useRef<gsap.core.Tween | null>(null);
+  const tweenRef = useRef<ReturnType<typeof gsap.to> | null>(null);
 
   useEffect(() => {
     const track = trackRef.current;

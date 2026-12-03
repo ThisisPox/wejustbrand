@@ -1,14 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { Draggable } from 'gsap/Draggable';
-import { InertiaPlugin } from 'gsap/InertiaPlugin';
+import gsap, { Draggable, InertiaPlugin } from '../lib/gsap';
 import { motion } from 'motion/react';
 import { RedCircleLogo, WJB_FULL_HEADLINE_LOGO } from './WjbLogo';
 import { BOUNCY_TAP_MOTION } from './BounceMotion';
 import { MagneticButton } from './MagneticButton';
 import { ShineCta } from './GsapInteractive';
-
-gsap.registerPlugin(Draggable, InertiaPlugin);
 
 interface HeroSectionProps {
   introKey: number;
@@ -378,7 +374,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (revealStep < 5) return;
+    if (revealStep < 5 || e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -394,7 +390,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       id="hero"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="stage-perspective relative min-h-screen w-full bg-transparent flex flex-col items-center justify-center px-6 pt-16 pb-12 overflow-hidden"
+      className="stage-perspective relative min-h-[100svh] w-full bg-transparent flex flex-col items-center justify-center px-4 sm:px-6 pt-20 pb-12 overflow-hidden"
     >
       {/* Subtle 3D Depth Stage Floor Horizon after intro */}
       <div
@@ -449,7 +445,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       >
         {/* Full Official WJB Logo Headline — displays after intro ball animation */}
         <div
-          className={`relative w-[320px] sm:w-[490px] md:w-[600px] aspect-[700/480] mx-auto select-none ${
+          className={`relative w-full max-w-[320px] sm:max-w-none sm:w-[490px] md:w-[600px] aspect-[700/480] mx-auto select-none ${
             revealStep >= 5 ? 'float-3d-subtle' : ''
           }`}
         >

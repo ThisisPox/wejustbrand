@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import gsap from '../lib/gsap';
 
 interface MagneticButtonProps {
   children: React.ReactNode;

@@ -253,6 +253,7 @@ export const ServicesSlideshow: React.FC = () => {
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -284,7 +285,7 @@ export const ServicesSlideshow: React.FC = () => {
         onPointerUp={handlePointerUp}
         onPointerMove={handlePointerMove}
         onPointerLeave={() => setMouseTilt({ rx: 0, ry: 0 })}
-        className="interactive-surface stage-perspective relative min-h-screen w-full flex flex-col justify-between py-20 sm:py-24 px-5 sm:px-8 select-none touch-pan-y"
+        className="interactive-surface stage-perspective relative min-h-[100svh] w-full flex flex-col justify-between py-16 sm:py-24 px-4 sm:px-8 select-none touch-pan-y"
       >
         {/* Top Section Header & Counter — Ball Bounce In */}
         <div className="max-w-6xl w-full mx-auto flex items-center justify-between gap-4 z-10">
@@ -455,7 +456,7 @@ export const ServicesSlideshow: React.FC = () => {
           </div>
 
           <div className="flex flex-col items-center gap-3">
-            <div className="flex items-center gap-2.5" role="tablist" aria-label="Service slides">
+            <div className="flex flex-wrap items-center justify-center gap-2.5" role="tablist" aria-label="Service slides">
               {SLIDES.map((s, idx) => {
                 const active = idx === currentIndex;
                 return (
@@ -537,16 +538,16 @@ export const ServicesSlideshow: React.FC = () => {
               role="dialog"
               aria-modal="true"
               aria-labelledby="service-lightbox-title"
-              className="w-full max-w-4xl bg-black border border-[#E60000] rounded-2xl overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.98)]"
+              className="w-full max-w-4xl max-h-[90svh] flex flex-col bg-black border border-[#E60000] rounded-2xl overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.98)]"
             >
-              <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-white/10">
-                <div>
+              <div className="flex items-center justify-between gap-3 px-4 sm:px-7 py-4 border-b border-white/10 shrink-0">
+                <div className="min-w-0">
                   <p className="text-[10px] font-display font-bold uppercase tracking-[0.26em] text-[#E60000]">
                     {lightboxSlide.indexLabel}
                   </p>
                   <h4
                     id="service-lightbox-title"
-                    className="font-display font-black text-base sm:text-xl text-white uppercase tracking-wide"
+                    className="font-display font-black text-base sm:text-xl text-white uppercase tracking-wide truncate"
                   >
                     {lightboxSlide.title}
                   </h4>
@@ -556,28 +557,28 @@ export const ServicesSlideshow: React.FC = () => {
                   onClick={() => setLightboxSlide(null)}
                   aria-label="Close service preview"
                   {...BOUNCY_BUTTON_MOTION}
-                  className="w-10 h-10 rounded-full border border-white/25 hover:border-[#E60000] hover:text-[#E60000] text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-10 h-10 rounded-full border border-white/25 hover:border-[#E60000] hover:text-[#E60000] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </motion.button>
               </div>
 
-              <div className="bg-black p-4 sm:p-6">
+              <div className="bg-black p-4 sm:p-6 overflow-y-auto flex-1 min-h-0">
                 <div className="rounded-xl overflow-hidden border border-white/15 bg-black">
                   <img
                     src={lightboxSlide.image}
                     alt={lightboxSlide.imageAlt}
                     referrerPolicy="no-referrer"
-                    className="w-full max-h-[58vh] object-contain mx-auto"
+                    className="w-full max-h-[52svh] object-contain mx-auto"
                   />
                 </div>
                 <p className="mt-4 text-sm text-white/75 leading-relaxed">
                   {lightboxSlide.description}
                 </p>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                  <MagneticButton>
-                    <ShineCta>
+                <div className="mt-6 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-4">
+                  <MagneticButton className="w-full sm:w-auto">
+                    <ShineCta className="block w-full sm:w-auto">
                       <motion.button
                         type="button"
                         onClick={() => {
@@ -587,21 +588,21 @@ export const ServicesSlideshow: React.FC = () => {
                           document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
                         }}
                         {...BOUNCY_TAP_MOTION}
-                        className="rounded-full bg-black border border-white/25 hover:border-[#E60000] px-6 py-3 text-xs font-display font-bold uppercase tracking-wider text-white transition-colors cursor-pointer"
+                        className="w-full sm:w-auto rounded-full bg-black border border-white/25 hover:border-[#E60000] px-6 py-3.5 text-xs font-display font-bold uppercase tracking-wider text-white transition-colors cursor-pointer text-center"
                       >
                         Focus in 3D Stage
                       </motion.button>
                     </ShineCta>
                   </MagneticButton>
 
-                  <MagneticButton>
-                    <ShineCta>
+                  <MagneticButton className="w-full sm:w-auto">
+                    <ShineCta className="block w-full sm:w-auto">
                       <motion.a
                         href={WHATSAPP_URL}
                         target="_blank"
                         rel="noopener noreferrer"
                         {...BOUNCY_TAP_MOTION}
-                        className="inline-flex rounded-full bg-[#E60000] px-7 py-3 text-xs font-display font-bold uppercase tracking-wider text-white"
+                        className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-[#E60000] px-7 py-3.5 text-xs font-display font-bold uppercase tracking-wider text-white text-center"
                       >
                         Enquire on WhatsApp
                       </motion.a>
@@ -627,7 +628,7 @@ export const ServicesSlideshow: React.FC = () => {
             }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.65, ease: 'easeInOut' }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-black border border-[#E60000] rounded-full px-5 py-3 flex items-center gap-4 shadow-2xl"
+            className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] bg-black border border-[#E60000] rounded-full px-4 sm:px-5 py-3 flex items-center gap-3 sm:gap-4 shadow-2xl"
           >
             <span className="text-xs font-display font-bold uppercase tracking-wider text-white whitespace-nowrap">
               WhatsApp Enquiry Ready

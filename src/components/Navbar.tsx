@@ -37,7 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({ visible }) => {
         visible ? 'pointer-events-auto' : 'pointer-events-none'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
         {/* Zone 1: Left Logo */}
         <motion.a
           href="#hero"
@@ -47,7 +47,7 @@ export const Navbar: React.FC<NavbarProps> = ({ visible }) => {
           transition={{ type: 'spring', stiffness: 520, damping: 14 }}
           className="inline-flex items-center shrink-0"
         >
-          <WjbImageLogo className="h-11 sm:h-12 w-auto" />
+          <WjbImageLogo className="h-9 sm:h-12 w-auto" />
         </motion.a>
 
         {/* Zone 2: Navigation Links (Home, Work, Clients, About, FAQ) */}
@@ -110,7 +110,7 @@ export const Navbar: React.FC<NavbarProps> = ({ visible }) => {
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className="text-base font-display font-bold uppercase tracking-wider text-white hover:text-white/70 transition-colors py-1"
+              className="min-h-[44px] flex items-center text-base font-display font-bold uppercase tracking-wider text-white hover:text-white/70 transition-colors"
             >
               {item.label}
             </a>
@@ -118,7 +118,7 @@ export const Navbar: React.FC<NavbarProps> = ({ visible }) => {
           <a
             href="#start-project"
             onClick={() => setMobileOpen(false)}
-            className="mt-2 inline-flex items-center justify-center rounded-full bg-black border border-white/40 px-6 py-3 text-sm font-display font-bold uppercase tracking-wider text-white"
+            className="mt-2 min-h-[48px] inline-flex items-center justify-center rounded-full bg-black border border-white/40 px-6 py-3 text-sm font-display font-bold uppercase tracking-wider text-white"
           >
             Start a Project
           </a>

@@ -1,10 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Draggable } from 'gsap/Draggable';
-import { InertiaPlugin } from 'gsap/InertiaPlugin';
-
-gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin);
+import gsap, { Draggable, InertiaPlugin, ScrollTrigger } from '../lib/gsap';
 
 interface ScrollRedBallProps {
   introDone: boolean;
@@ -273,7 +268,7 @@ export const ScrollRedBall: React.FC<ScrollRedBallProps> = ({ introDone, introKe
 
     let currentRot = 0;
     let tickerFn: (() => void) | null = null;
-    let settleTween: gsap.core.Tween | null = null;
+    let tweenHandle: ReturnType<typeof gsap.to> | null = null;
 
     const stopTicker = () => {
       if (tickerFn) {
@@ -282,9 +277,9 @@ export const ScrollRedBall: React.FC<ScrollRedBallProps> = ({ introDone, introKe
       }
     };
 
-    const settleBackHome = () => {
+    const settleTween = () => {
       stopTicker();
-      settleTween = gsap.to(ballEl, {
+      tweenHandle = gsap.to(ballEl, {
         x: 0,
         y: 0,
         duration: 0.95,
@@ -312,9 +307,9 @@ export const ScrollRedBall: React.FC<ScrollRedBallProps> = ({ introDone, introKe
       allowEventDefault: false,
       onPress() {
         stopTicker();
-        if (settleTween) {
-          settleTween.kill();
-          settleTween = null;
+        if (tweenHandle) {
+          tweenHandle.kill();
+          tweenHandle = null;
         }
         gsap.killTweensOf(ballEl);
         isPlaygroundActiveRef.current = true;
@@ -332,7 +327,7 @@ export const ScrollRedBall: React.FC<ScrollRedBallProps> = ({ introDone, introKe
 
         // If gentle drop without strong toss, bounce right back into place
         if (Math.hypot(vx, vy) < 110) {
-          settleBackHome();
+          settleTween();
           return;
         }
 
@@ -417,7 +412,7 @@ export const ScrollRedBall: React.FC<ScrollRedBallProps> = ({ introDone, introKe
           gsap.set(spinEl, { rotation: currentRot, force3D: true });
 
           if (Math.hypot(vx, vy) < 55 || elapsed > 1.7) {
-            settleBackHome();
+            settleTween();
           }
         };
 
@@ -427,7 +422,7 @@ export const ScrollRedBall: React.FC<ScrollRedBallProps> = ({ introDone, introKe
 
     return () => {
       stopTicker();
-      if (settleTween) settleTween.kill();
+      if (tweenHandle) tweenHandle.kill();
       InertiaPlugin.untrack(ballEl);
       instances.forEach((d) => d.kill());
     };

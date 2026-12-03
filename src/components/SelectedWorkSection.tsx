@@ -1,13 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { Draggable } from 'gsap/Draggable';
-import { InertiaPlugin } from 'gsap/InertiaPlugin';
+import gsap, { Draggable, InertiaPlugin } from '../lib/gsap';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { MagneticButton } from './MagneticButton';
 import { ShineCta, useCardHoverJoy } from './GsapInteractive';
-
-gsap.registerPlugin(Draggable, InertiaPlugin);
 
 type WorkCategory = 'All' | 'Websites' | 'Logos' | 'Content';
 
@@ -340,7 +336,7 @@ export const SelectedWorkSection: React.FC = () => {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveFilter(cat)}
-                  className={`min-h-[42px] px-5 py-2 rounded-full text-xs font-display font-bold uppercase tracking-wider transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`min-h-[42px] px-4 sm:px-5 py-2 rounded-full text-xs font-display font-bold uppercase tracking-wider transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-white text-black'
                       : 'bg-[#0A0A0A] text-white/75 border border-white/20 hover:border-white hover:text-white'
@@ -405,23 +401,23 @@ export const SelectedWorkSection: React.FC = () => {
               role="dialog"
               aria-modal="true"
               aria-labelledby="selected-work-modal-title"
-              className="w-full max-w-3xl rounded-2xl bg-[#080808] border border-white/25 overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.95)]"
+              className="w-full max-w-3xl max-h-[90svh] flex flex-col rounded-2xl bg-[#080808] border border-white/25 overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.95)]"
             >
-              <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-                <span className="text-xs font-display font-bold uppercase tracking-widest text-white/60">
+              <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/10 shrink-0">
+                <span className="text-xs font-display font-bold uppercase tracking-widest text-white/60 truncate pr-3">
                   {selectedProject.category} · {selectedProject.client}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedProject(null)}
                   aria-label="Close project details"
-                  className="w-10 h-10 rounded-full border border-white/20 hover:border-white text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-10 h-10 rounded-full border border-white/20 hover:border-white text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="p-6 sm:p-8 space-y-6">
+              <div className="p-5 sm:p-8 space-y-6 overflow-y-auto flex-1 min-h-0">
                 <div className="rounded-xl overflow-hidden bg-black border border-white/10">
                   <img
                     src={selectedProject.image}

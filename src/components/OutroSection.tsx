@@ -244,7 +244,7 @@ export const OutroSection: React.FC<OutroSectionProps> = ({ onReplayIntro }) => 
     <section
       ref={sectionRef}
       id="outro"
-      className="stage-perspective relative min-h-[85vh] w-full bg-transparent border-t border-white/10 flex flex-col items-center justify-center px-6 py-24 overflow-hidden"
+      className="stage-perspective relative min-h-[85svh] w-full bg-transparent border-t border-white/10 flex flex-col items-center justify-center px-4 sm:px-6 py-24 overflow-hidden"
     >
       {/* Active Reverse-Intro Stage */}
       {phase !== 'blackout' && phase !== 'endcard' && (

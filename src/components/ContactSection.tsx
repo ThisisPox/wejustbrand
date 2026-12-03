@@ -17,6 +17,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onReplayIntro })
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -91,7 +92,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onReplayIntro })
                   target="_blank"
                   rel="noopener noreferrer"
                   {...BOUNCY_TAP_MOTION}
-                  className="inline-flex items-center justify-center gap-3.5 rounded-full bg-[#E60000] px-7 py-5 sm:px-12 sm:py-6 text-sm sm:text-lg font-display font-black uppercase tracking-wider text-white text-center"
+                  className="max-w-full inline-flex items-center justify-center gap-3 rounded-full bg-[#E60000] px-6 py-4 sm:px-12 sm:py-6 text-xs sm:text-lg font-display font-black uppercase tracking-wider text-white text-center"
                   style={{
                     boxShadow:
                       '0 26px 65px rgba(230, 0, 0, 0.45), 0 12px 28px rgba(0, 0, 0, 0.9)',
