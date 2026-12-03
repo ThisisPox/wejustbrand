@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-wjb-black: #000000;
+  --color-wjb-white: #ffffff;
+  --color-wjb-red: #e60000;
+}
+
+@layer base {
+  html {
+    background-color: #000000;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #000000;
+    color: #ffffff;
+    margin: 0;
+    overflow-x: hidden;
+  }
+}
+
+/* 3D Stage Utilities */
+.stage-perspective {
+  perspective: 1400px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Weightless 3D Floating & Bobbing Idle Keyframes (compositor-only) */
+@keyframes wjb-float-3d-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0px) rotateX(3deg) rotateY(-6deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 16px) rotateX(7deg) rotateY(6deg);
+  }
+}
+
+@keyframes wjb-float-3d-b {
+  0%,
+  100% {
+    transform: translate3d(0, -5px, 8px) rotateY(-8deg) rotateZ(-1deg);
+  }
+  50% {
+    transform: translate3d(0, 9px, -8px) rotateY(8deg) rotateZ(1deg);
+  }
+}
+
+@keyframes wjb-float-3d-subtle {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0px) rotateX(1.5deg) rotateY(-2.5deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 10px) rotateX(-1.5deg) rotateY(2.5deg);
+  }
+}
+
+@keyframes wjb-levitate-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotateX(1deg) rotateY(-2deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 8px) rotateX(-1deg) rotateY(2deg);
+  }
+}
+
+@keyframes wjb-levitate-b {
+  0%,
+  100% {
+    transform: translate3d(0, -4px, 4px) rotateX(-1deg) rotateY(2deg);
+  }
+  50% {
+    transform: translate3d(0, 8px, -4px) rotateX(1.5deg) rotateY(-2deg);
+  }
+}
+
+.float-3d-mockup {
+  animation: wjb-float-3d-a 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.float-3d-logo {
+  animation: wjb-float-3d-b 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.float-3d-subtle {
+  animation: wjb-float-3d-subtle 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.levitate-1 {
+  animation: wjb-levitate-a 5.0s ease-in-out infinite;
+  will-change: transform;
+}
+
+.levitate-2 {
+  animation: wjb-levitate-b 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* 3D Glossy Stage Floor */
+.stage-floor-plane {
+  transform: perspective(900px) rotateX(74deg);
+  transform-origin: center top;
+}
+
+/* Smooth Infinite Left-to-Right Marquee (no gaps, pause on hover) */
+@keyframes wjb-marquee-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.marquee-ltr-track {
+  display: flex;
+  width: max-content;
+  animation: wjb-marquee-ltr 42s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .marquee-ltr-track,
+.marquee-wrapper:focus-within .marquee-ltr-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-3d-mockup,
+  .float-3d-logo,
+  .float-3d-subtle,
+  .levitate-1,
+  .levitate-2,
+  .marquee-ltr-track {
+    animation: none !important;
+  }
+}
