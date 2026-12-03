@@ -1,7 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { Draggable } from 'gsap/Draggable';
+import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { motion } from 'motion/react';
-import { RedCircleLogo, WjbHeroLockup } from './WjbLogo';
-import { BALL_BOUNCE_TIMES, BOUNCY_BUTTON_MOTION } from './BounceMotion';
+import { RedCircleLogo, WJB_FULL_HEADLINE_LOGO } from './WjbLogo';
+import { BOUNCY_TAP_MOTION } from './BounceMotion';
+import { MagneticButton } from './MagneticButton';
+import { ShineCta } from './GsapInteractive';
+
+gsap.registerPlugin(Draggable, InertiaPlugin);
 
 interface HeroSectionProps {
   introKey: number;
@@ -30,6 +37,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onExploreClick,
 }) => {
   const circleTargetRef = useRef<HTMLDivElement | null>(null);
+  const heroTextGroupRef = useRef<HTMLDivElement | null>(null);
+  const dragCardRef = useRef<HTMLDivElement | null>(null);
+  const gsapPlayedForKeyRef = useRef<number>(-1);
   const [revealStep, setRevealStep] = useState<number>(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [ball, setBall] = useState<BallStyle>({
@@ -54,6 +64,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       return;
     }
 
+    gsapPlayedForKeyRef.current = -1;
     setRevealStep(0);
     let rafId = 0;
     let step1Done = false;
@@ -240,6 +251,132 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     return () => cancelAnimationFrame(rafId);
   }, [introKey, onIntroComplete]);
 
+  // GSAP Staggered Slide-Up Reveal for Hero text, subtitle & CTA
+  useEffect(() => {
+    const group = heroTextGroupRef.current;
+    if (!group) return;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const targets = group.querySelectorAll<HTMLElement>('.hero-gsap-stagger');
+    if (targets.length === 0) return;
+
+    if (prefersReducedMotion) {
+      gsap.set(targets, { opacity: 1, y: 0 });
+      return;
+    }
+
+    if (revealStep < 3) {
+      gsap.set(targets, { opacity: 0, y: 42 });
+      return;
+    }
+
+    if (gsapPlayedForKeyRef.current === introKey) return;
+    gsapPlayedForKeyRef.current = introKey;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        targets,
+        { opacity: 0, y: 42 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.72,
+          stagger: 0.14,
+          ease: 'power3.out',
+          force3D: true,
+          clearProps: 'transform',
+        }
+      );
+    }, heroTextGroupRef);
+
+    return () => ctx.revert();
+  }, [revealStep, introKey]);
+
+  // ONE TOSS CARD: "Drag Me" — draggable, spinnable, tossable card that bounces back to place
+  useEffect(() => {
+    const card = dragCardRef.current;
+    if (!card || typeof window === 'undefined') return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    InertiaPlugin.track(card, 'x,y');
+    let rot = 0;
+
+    const instances = Draggable.create(card, {
+      type: 'x,y',
+      inertia: true,
+      onPress() {
+        gsap.killTweensOf(card);
+        gsap.to(card, { scale: 1.07, duration: 0.16, ease: 'power2.out', force3D: true });
+      },
+      onDrag() {
+        rot += this.deltaX * 0.9 - this.deltaY * 0.3;
+        gsap.set(card, { rotation: rot, force3D: true });
+      },
+      onRelease() {
+        const vx = gsap.utils.clamp(-1400, 1400, InertiaPlugin.getVelocity(card, 'x') || 0);
+        const vy = gsap.utils.clamp(-1400, 1400, InertiaPlugin.getVelocity(card, 'y') || 0);
+        const speed = Math.hypot(vx, vy);
+
+        if (speed > 95) {
+          const throwX = gsap.utils.clamp(-240, 240, vx * 0.16);
+          const throwY = gsap.utils.clamp(-180, 180, vy * 0.16);
+          const spinAdd = (vx * 0.22 - vy * 0.08);
+          rot += spinAdd;
+
+          gsap
+            .timeline({ overwrite: true })
+            .to(card, {
+              x: `+=${throwX}`,
+              y: `+=${throwY}`,
+              rotation: rot,
+              scale: 1.04,
+              duration: 0.28,
+              ease: 'power2.out',
+              force3D: true,
+            })
+            .to(card, {
+              x: 0,
+              y: 0,
+              rotation: Math.round(rot / 360) * 360,
+              scale: 1,
+              duration: 0.95,
+              ease: 'bounce.out',
+              force3D: true,
+              onComplete: () => {
+                rot = 0;
+                gsap.set(card, { rotation: 0 });
+              },
+            });
+        } else {
+          gsap.to(card, {
+            x: 0,
+            y: 0,
+            rotation: Math.round(rot / 360) * 360,
+            scale: 1,
+            duration: 0.85,
+            ease: 'bounce.out',
+            force3D: true,
+            overwrite: true,
+            onComplete: () => {
+              rot = 0;
+              gsap.set(card, { rotation: 0 });
+            },
+          });
+        }
+      },
+    });
+
+    return () => {
+      InertiaPlugin.untrack(card);
+      instances.forEach((d) => d.kill());
+    };
+  }, []);
+
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (revealStep < 5) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -257,7 +394,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       id="hero"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="stage-perspective relative min-h-screen w-full bg-black flex flex-col items-center justify-center px-6 pt-16 pb-12 overflow-hidden"
+      className="stage-perspective relative min-h-screen w-full bg-transparent flex flex-col items-center justify-center px-6 pt-16 pb-12 overflow-hidden"
     >
       {/* Subtle 3D Depth Stage Floor Horizon after intro */}
       <div
@@ -310,102 +447,107 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
         }}
       >
-        {/* Layered 3D depth on WJB Logo — idle floating after reveal */}
+        {/* Full Official WJB Logo Headline — displays after intro ball animation */}
         <div
-          className={`preserve-3d ${revealStep >= 5 ? 'float-3d-subtle' : ''}`}
-          style={{
-            transform: 'translateZ(40px)',
-            filter: 'drop-shadow(0 28px 36px rgba(0, 0, 0, 0.95))',
-          }}
+          className={`relative w-[320px] sm:w-[490px] md:w-[600px] aspect-[700/480] mx-auto select-none ${
+            revealStep >= 5 ? 'float-3d-subtle' : ''
+          }`}
         >
-          <WjbHeroLockup
-            circleTargetRef={circleTargetRef}
-            showCircle={revealStep >= 1}
-            showLetters={revealStep >= 2}
-          />
+          {/* Red circle target marker aligned pixel-perfectly with the red dot in the full logo */}
+          <div
+            ref={circleTargetRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-200 z-10"
+            style={{
+              left: '56.9286%',
+              top: '13.125%',
+              width: '16.7857%',
+              height: '24.4792%',
+              opacity: revealStep === 1 ? 1 : 0,
+            }}
+          >
+            <RedCircleLogo className="w-full h-full" showCutouts={true} />
+          </div>
+
+          {/* Full Logo Display revealed seamlessly from the landed ball */}
+          <motion.div
+            initial={false}
+            animate={
+              revealStep >= 2
+                ? {
+                    opacity: 1,
+                    scale: [0.92, 1.02, 1],
+                  }
+                : { opacity: 0, scale: 0.92 }
+            }
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="relative w-full h-full overflow-hidden mix-blend-lighten"
+            style={{ transformOrigin: '56.9286% 13.125%' }}
+          >
+            <img
+              src={WJB_FULL_HEADLINE_LOGO}
+              alt="WJB — WE JUST BRAND: Marketing, Graphic Design, Branding"
+              referrerPolicy="no-referrer"
+              loading="eager"
+              decoding="sync"
+              draggable={false}
+              className="absolute brightness-105 contrast-125 pointer-events-none select-none"
+              style={{
+                width: '154.2857%',
+                height: '225%',
+                maxWidth: 'none',
+                maxHeight: 'none',
+                left: '-25.2143%',
+                top: '-72.9167%',
+              }}
+            />
+          </motion.div>
+
+          <h1 className="sr-only">
+            WE JUST BRAND — Marketing, Graphic Design, Branding
+          </h1>
         </div>
 
-        {/* Step 3: WE JUST BRAND — Ball Drop + Squash-and-Stretch Reveal + Weightless Idle */}
-        <motion.div
-          initial={false}
-          animate={
-            revealStep >= 3
-              ? {
-                  opacity: [0, 1, 1, 1, 1, 1, 1, 1, 1],
-                  y: [-90, 0, -34, 0, -14, 0, -5, 0, 0],
-                  scaleX: [0.92, 1.16, 0.95, 1.09, 0.97, 1.04, 0.99, 1.01, 1],
-                  scaleY: [1.1, 0.8, 1.05, 0.89, 1.03, 0.95, 1.01, 0.98, 1],
-                }
-              : { opacity: 0, y: -90, scaleX: 0.92, scaleY: 1.1 }
-          }
-          transition={{ duration: 0.95, times: BALL_BOUNCE_TIMES, ease: 'easeInOut' }}
-          style={{ transform: 'translateZ(24px)', transformOrigin: '50% 100%' }}
-        >
-          <h1
-            className={`mt-5 sm:mt-6 font-display font-black text-white text-xl sm:text-3xl md:text-4xl tracking-[0.28em] sm:tracking-[0.36em] uppercase pl-[0.28em] sm:pl-[0.36em] ${
-              revealStep >= 5 ? 'levitate-1' : ''
-            }`}
+        <div ref={heroTextGroupRef} className="preserve-3d w-full flex flex-col items-center">
+          {/* Step 5: Red pill button "Explore ↓" — GSAP Staggered Slide-Up + Shine + Magnetic Hover */}
+          <div
+            className="hero-gsap-stagger mt-8 sm:mt-10"
+            style={{ opacity: 0, transform: 'translateZ(50px)' }}
           >
-            WE JUST BRAND
-          </h1>
-        </motion.div>
-
-        {/* Step 4: Thin divider + MARKETING • GRAPHIC DESIGN • BRANDING — Ball Drop + Squash-and-Stretch */}
-        <motion.div
-          initial={false}
-          animate={
-            revealStep >= 4
-              ? {
-                  opacity: [0, 1, 1, 1, 1, 1, 1, 1, 1],
-                  y: [-75, 0, -28, 0, -11, 0, -4, 0, 0],
-                  scaleX: [0.92, 1.14, 0.96, 1.08, 0.98, 1.03, 0.99, 1.01, 1],
-                  scaleY: [1.1, 0.82, 1.04, 0.9, 1.02, 0.96, 1.01, 0.99, 1],
-                }
-              : { opacity: 0, y: -75, scaleX: 0.92, scaleY: 1.1 }
-          }
-          transition={{ duration: 0.92, times: BALL_BOUNCE_TIMES, ease: 'easeInOut' }}
-          style={{ transform: 'translateZ(16px)', transformOrigin: '50% 100%' }}
-          className="w-full max-w-md mx-auto"
-        >
-          <div className={revealStep >= 5 ? 'levitate-2' : ''}>
-            <div className="mx-auto mt-3.5 mb-3 h-px w-[82%] bg-white/35" />
-            <p className="text-[11px] sm:text-xs md:text-sm font-medium tracking-[0.2em] sm:tracking-[0.26em] text-[#8E8E93] uppercase">
-              MARKETING • GRAPHIC DESIGN • BRANDING
-            </p>
+            <div className={revealStep >= 5 ? 'levitate-1' : ''}>
+              <MagneticButton>
+                <ShineCta>
+                  <motion.button
+                    type="button"
+                    onClick={onExploreClick}
+                    {...BOUNCY_TAP_MOTION}
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#E60000] px-9 py-4 text-sm sm:text-base font-display font-bold tracking-wider uppercase text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E60000] cursor-pointer whitespace-nowrap shrink-0"
+                    style={{
+                      boxShadow: '0 20px 45px rgba(230, 0, 0, 0.45)',
+                    }}
+                  >
+                    Explore ↓
+                  </motion.button>
+                </ShineCta>
+              </MagneticButton>
+            </div>
           </div>
-        </motion.div>
 
-        {/* Step 5: Red pill button "Explore ↓" — Ball Drop + Squash-and-Stretch + Bouncy Hover/Tap */}
-        <motion.div
-          initial={false}
-          animate={
-            revealStep >= 5
-              ? {
-                  opacity: [0, 1, 1, 1, 1, 1, 1, 1, 1],
-                  y: [-85, 0, -32, 0, -12, 0, -4, 0, 0],
-                  scaleX: [0.9, 1.18, 0.94, 1.1, 0.97, 1.04, 0.99, 1.01, 1],
-                  scaleY: [1.12, 0.78, 1.06, 0.88, 1.03, 0.94, 1.01, 0.98, 1],
-                }
-              : { opacity: 0, y: -85, scaleX: 0.9, scaleY: 1.12 }
-          }
-          transition={{ duration: 0.95, times: BALL_BOUNCE_TIMES, ease: 'easeInOut' }}
-          style={{ transform: 'translateZ(50px)', transformOrigin: '50% 100%' }}
-          className="mt-9 sm:mt-11"
-        >
-          <div className={revealStep >= 5 ? 'levitate-1' : ''}>
-            <motion.button
-              type="button"
-              onClick={onExploreClick}
-              {...BOUNCY_BUTTON_MOTION}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#E60000] px-9 py-4 text-sm sm:text-base font-display font-bold tracking-wider uppercase text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E60000] cursor-pointer whitespace-nowrap shrink-0"
-              style={{
-                boxShadow: '0 20px 45px rgba(230, 0, 0, 0.45)',
-              }}
+          {/* ONE TOSSABLE CARD: Small interactive "Drag Me" card in hero */}
+          <div
+            className="hero-gsap-stagger mt-6 sm:mt-7"
+            style={{ opacity: 0, transform: 'translateZ(38px)' }}
+          >
+            <div
+              ref={dragCardRef}
+              className="interactive-surface inline-flex items-center gap-2.5 rounded-2xl bg-[#080808] border border-white/25 hover:border-[#E60000] px-4 py-2.5 text-[11px] font-display font-bold uppercase tracking-[0.22em] text-white/90 shadow-[0_14px_34px_rgba(0,0,0,0.85)] cursor-grab active:cursor-grabbing select-none touch-none transition-colors"
+              style={{ willChange: 'transform' }}
             >
-              Explore ↓
-            </motion.button>
+              <span className="w-2 h-2 rounded-full bg-[#E60000] shrink-0" aria-hidden="true" />
+              <span>Drag Me</span>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

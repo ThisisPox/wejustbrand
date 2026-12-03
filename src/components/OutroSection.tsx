@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'motion/react';
 import { RedCircleLogo, WjbImageLogo } from './WjbLogo';
-import { BOUNCY_BUTTON_MOTION } from './BounceMotion';
+import { BOUNCY_TAP_MOTION } from './BounceMotion';
+import { MagneticButton } from './MagneticButton';
+import { ShineCta } from './GsapInteractive';
 
 interface OutroSectionProps {
   onReplayIntro: () => void;
@@ -242,7 +244,7 @@ export const OutroSection: React.FC<OutroSectionProps> = ({ onReplayIntro }) => 
     <section
       ref={sectionRef}
       id="outro"
-      className="stage-perspective relative min-h-[85vh] w-full bg-black border-t border-white/10 flex flex-col items-center justify-center px-6 py-24 overflow-hidden"
+      className="stage-perspective relative min-h-[85vh] w-full bg-transparent border-t border-white/10 flex flex-col items-center justify-center px-6 py-24 overflow-hidden"
     >
       {/* Active Reverse-Intro Stage */}
       {phase !== 'blackout' && phase !== 'endcard' && (
@@ -374,24 +376,32 @@ export const OutroSection: React.FC<OutroSectionProps> = ({ onReplayIntro }) => 
           </div>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <motion.button
-              type="button"
-              onClick={onReplayIntro}
-              {...BOUNCY_BUTTON_MOTION}
-              className="inline-flex items-center justify-center rounded-full bg-[#E60000] px-8 py-4 text-sm font-display font-bold uppercase tracking-wider text-white cursor-pointer whitespace-nowrap shrink-0"
-              style={{ boxShadow: '0 20px 45px rgba(230, 0, 0, 0.42)' }}
-            >
-              Replay Intro ↻
-            </motion.button>
+            <MagneticButton>
+              <ShineCta>
+                <motion.button
+                  type="button"
+                  onClick={onReplayIntro}
+                  {...BOUNCY_TAP_MOTION}
+                  className="inline-flex items-center justify-center rounded-full bg-[#E60000] px-8 py-4 text-sm font-display font-bold uppercase tracking-wider text-white cursor-pointer whitespace-nowrap shrink-0"
+                  style={{ boxShadow: '0 20px 45px rgba(230, 0, 0, 0.42)' }}
+                >
+                  Replay Intro ↻
+                </motion.button>
+              </ShineCta>
+            </MagneticButton>
 
-            <motion.button
-              type="button"
-              onClick={() => setOutroRunKey((k) => k + 1)}
-              {...BOUNCY_BUTTON_MOTION}
-              className="inline-flex items-center justify-center rounded-full bg-black border border-white/25 hover:border-[#E60000] px-7 py-4 text-xs sm:text-sm font-display font-bold uppercase tracking-wider text-white/85 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Replay Outro ↻
-            </motion.button>
+            <MagneticButton>
+              <ShineCta>
+                <motion.button
+                  type="button"
+                  onClick={() => setOutroRunKey((k) => k + 1)}
+                  {...BOUNCY_TAP_MOTION}
+                  className="inline-flex items-center justify-center rounded-full bg-black border border-white/25 hover:border-[#E60000] px-7 py-4 text-xs sm:text-sm font-display font-bold uppercase tracking-wider text-white/85 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Replay Outro ↻
+                </motion.button>
+              </ShineCta>
+            </MagneticButton>
           </div>
         </motion.div>
       )}

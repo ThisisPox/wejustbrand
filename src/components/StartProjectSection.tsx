@@ -9,6 +9,8 @@ import {
   ShoppingBag,
   Video,
 } from 'lucide-react';
+import { MagneticButton } from './MagneticButton';
+import { ShineCta } from './GsapInteractive';
 
 const WHATSAPP_BASE = 'https://wa.me/27678541485';
 
@@ -86,7 +88,7 @@ export const StartProjectSection: React.FC = () => {
   return (
     <section
       id="start-project"
-      className="relative w-full bg-black py-24 sm:py-32 px-5 sm:px-8 border-t border-white/10"
+      className="relative w-full bg-transparent py-24 sm:py-32 px-5 sm:px-8 border-t border-white/10"
     >
       {/* Hidden WhatsApp Handoff Anchor */}
       <a
@@ -100,13 +102,7 @@ export const StartProjectSection: React.FC = () => {
         Send via WhatsApp
       </a>
 
-      <motion.div
-        initial={{ opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-        className="max-w-6xl mx-auto"
-      >
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
           <p className="text-xs font-display font-bold uppercase tracking-[0.3em] text-white/55">
@@ -144,14 +140,18 @@ export const StartProjectSection: React.FC = () => {
                 </p>
 
                 <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
-                  <a
-                    href={whatsappSubmitUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center rounded-full bg-[#25D366] px-7 py-3.5 text-sm font-display font-bold uppercase tracking-wider text-black transition-transform duration-150 hover:scale-105"
-                  >
-                    Open WhatsApp
-                  </a>
+                  <MagneticButton>
+                    <ShineCta>
+                      <a
+                        href={whatsappSubmitUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center rounded-full bg-[#25D366] px-7 py-3.5 text-sm font-display font-bold uppercase tracking-wider text-black transition-colors"
+                      >
+                        Open WhatsApp
+                      </a>
+                    </ShineCta>
+                  </MagneticButton>
                   <button
                     type="button"
                     onClick={handleReset}
@@ -308,12 +308,16 @@ export const StartProjectSection: React.FC = () => {
                 )}
 
                 {/* Big White Submit Button */}
-                <button
-                  type="submit"
-                  className="w-full min-h-[56px] rounded-full bg-white hover:bg-white/90 active:scale-[0.99] px-8 py-4 text-base font-display font-black uppercase tracking-wider text-black transition-all duration-150 cursor-pointer"
-                >
-                  Send Project →
-                </button>
+                <MagneticButton className="block w-full" strength={0.18}>
+                  <ShineCta className="block w-full" lightSurface>
+                    <button
+                      type="submit"
+                      className="w-full min-h-[56px] rounded-full bg-white hover:bg-white/90 active:scale-[0.99] px-8 py-4 text-base font-display font-black uppercase tracking-wider text-black transition-colors duration-150 cursor-pointer"
+                    >
+                      Send Project →
+                    </button>
+                  </ShineCta>
+                </MagneticButton>
               </form>
             )}
           </div>
@@ -338,26 +342,30 @@ export const StartProjectSection: React.FC = () => {
               </div>
             </div>
 
-            <a
-              href={`${WHATSAPP_BASE}?text=${encodeURIComponent(
-                'Hi WE JUST BRAND, we want to start a project'
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full min-h-[58px] inline-flex items-center justify-center gap-3 rounded-full bg-[#25D366] hover:brightness-105 active:scale-[0.98] px-7 py-4 text-base font-display font-black uppercase tracking-wider text-black transition-all duration-150"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="w-6 h-6 fill-current shrink-0"
-                aria-hidden="true"
-              >
-                <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5L2 22l5.156-1.344c1.469.797 3.125 1.219 4.875 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.141-.203-1.234-1.641-1.234-3.125 0-1.484.781-2.219 1.063-2.516.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.328-.313.5-.156.172-.328.391-.469.516-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.406-.266.688-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z" />
-              </svg>
-              <span>Chat on WhatsApp</span>
-            </a>
+            <MagneticButton className="block w-full" strength={0.18}>
+              <ShineCta className="block w-full">
+                <a
+                  href={`${WHATSAPP_BASE}?text=${encodeURIComponent(
+                    'Hi WE JUST BRAND, we want to start a project'
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full min-h-[58px] inline-flex items-center justify-center gap-3 rounded-full bg-[#25D366] hover:brightness-105 active:scale-[0.98] px-7 py-4 text-base font-display font-black uppercase tracking-wider text-black transition-colors duration-150"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="w-6 h-6 fill-current shrink-0"
+                    aria-hidden="true"
+                  >
+                    <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5L2 22l5.156-1.344c1.469.797 3.125 1.219 4.875 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.141-.203-1.234-1.641-1.234-3.125 0-1.484.781-2.219 1.063-2.516.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.328-.313.5-.156.172-.328.391-.469.516-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.406-.266.688-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z" />
+                  </svg>
+                  <span>Chat on WhatsApp</span>
+                </a>
+              </ShineCta>
+            </MagneticButton>
           </div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 };

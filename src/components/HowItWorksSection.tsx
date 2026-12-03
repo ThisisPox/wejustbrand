@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 
 const STEPS = [
   {
@@ -28,15 +27,9 @@ export const HowItWorksSection: React.FC = () => {
   return (
     <section
       id="how-it-works"
-      className="relative w-full bg-black py-24 sm:py-32 px-5 sm:px-8 border-t border-white/10"
+      className="relative w-full bg-transparent py-24 sm:py-32 px-5 sm:px-8 border-t border-white/10"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.12 }}
-        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-        className="max-w-6xl mx-auto"
-      >
+      <div className="max-w-6xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-16">
           <h2 className="font-display font-black text-3xl sm:text-5xl tracking-tight text-white">
             How It Works
@@ -66,7 +59,7 @@ export const HowItWorksSection: React.FC = () => {
             </div>
           ))}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 };

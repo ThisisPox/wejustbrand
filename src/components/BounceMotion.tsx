@@ -72,12 +72,23 @@ export const BounceDrop: React.FC<BounceDropProps> = ({
     ease: 'easeInOut' as const,
   };
 
+  if (!immediate) {
+    return (
+      <div className={className} style={style}>
+        <div
+          className={idleClassName}
+          style={idleDelay ? { animationDelay: `${idleDelay}s` } : undefined}
+        >
+          {children}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <motion.div
       initial={initial}
-      animate={immediate ? target : undefined}
-      whileInView={immediate ? undefined : target}
-      viewport={immediate ? undefined : { once: true, amount: 0.15 }}
+      animate={target}
       transition={transition}
       className={className}
       style={{ transformOrigin: '50% 100%', ...style }}
@@ -107,4 +118,8 @@ export const BOUNCY_BUTTON_MOTION = {
     y: 2,
     transition: { type: 'spring' as const, stiffness: 650, damping: 16 },
   },
+};
+
+export const BOUNCY_TAP_MOTION = {
+  whileTap: BOUNCY_BUTTON_MOTION.whileTap,
 };

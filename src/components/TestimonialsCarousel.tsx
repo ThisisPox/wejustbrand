@@ -25,11 +25,25 @@ const TESTIMONIALS: Testimonial[] = [
     logo: '/assets/aistudio/IMG-20261202-WA4371_098d9c9b.jpg',
   },
   {
-    id: 'roomnest',
-    business: 'RoomNest',
+    id: 'the-klatch-show',
+    business: 'The Klatch Show',
     quote:
-      'Working with WJB made RoomNest look like a national brand overnight. Clean design, reliable updates, and real care for small businesses.',
-    logo: '/assets/aistudio/IMG-20261202-WA3283_9b3aa08a.jpg',
+      'WE JUST BRAND brought The Klatch Show to life with bold visuals and cover art that immediately elevated our presence across every platform.',
+    logo: '/assets/aistudio/IMG-20261202-WA6821_d470c718.jpg',
+  },
+  {
+    id: 'tastebuds',
+    business: 'TasteBuds',
+    quote:
+      'The TasteBuds brand identity turned out unforgettable. Playful, high-contrast design that makes people stop, remember us, and crave more.',
+    logo: '/assets/aistudio/IMG-20261203-WA7398_1014ea07.jpg',
+  },
+  {
+    id: 'the-taste-foodie',
+    business: 'The Taste Foodie',
+    quote:
+      'Working with WJB gave The Taste Foodie a clean, mouth-watering visual look that feels premium online and stands out everywhere our brand goes.',
+    logo: '/assets/aistudio/IMG-20261202-WA5570_d2ff767a.jpg',
   },
 ];
 
@@ -73,15 +87,9 @@ export const TestimonialsCarousel: React.FC = () => {
       onMouseLeave={() => setPaused(false)}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="relative w-full bg-black py-20 sm:py-28 px-5 sm:px-8 border-t border-white/10 select-none touch-pan-y"
+      className="relative w-full bg-transparent py-20 sm:py-28 px-5 sm:px-8 border-t border-white/10 select-none touch-pan-y"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.12 }}
-        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-        className="max-w-4xl mx-auto"
-      >
+      <div className="max-w-4xl mx-auto">
         <div className="text-center mb-10 sm:mb-12">
           <p className="text-xs font-display font-bold uppercase tracking-[0.3em] text-white/55">
             Client Feedback
@@ -91,7 +99,7 @@ export const TestimonialsCarousel: React.FC = () => {
           </h2>
         </div>
 
-        <div className="relative rounded-2xl bg-[#080808] border border-white/15 p-7 sm:p-12 shadow-[0_24px_60px_rgba(0,0,0,0.85)]">
+        <div className="interactive-surface relative rounded-2xl bg-[#080808] border border-white/15 p-7 sm:p-12 shadow-[0_24px_60px_rgba(0,0,0,0.85)]">
           <AnimatePresence mode="wait">
             <motion.div
               key={item.id}
@@ -170,7 +178,7 @@ export const TestimonialsCarousel: React.FC = () => {
             </button>
           </div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 };

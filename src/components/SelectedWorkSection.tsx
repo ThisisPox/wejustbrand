@@ -1,6 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { Draggable } from 'gsap/Draggable';
+import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
+import { MagneticButton } from './MagneticButton';
+import { ShineCta, useCardHoverJoy } from './GsapInteractive';
+
+gsap.registerPlugin(Draggable, InertiaPlugin);
 
 type WorkCategory = 'All' | 'Websites' | 'Logos' | 'Content';
 
@@ -109,27 +116,204 @@ const PROJECTS: ProjectItem[] = [
 
 const FILTERS: WorkCategory[] = ['All', 'Websites', 'Logos', 'Content'];
 
+const PortfolioCard: React.FC<{
+  project: ProjectItem;
+  onSelect: (project: ProjectItem) => void;
+  className?: string;
+}> = ({ project, onSelect, className = '' }) => {
+  const cardRef = useRef<HTMLButtonElement | null>(null);
+  useCardHoverJoy(cardRef);
+
+  return (
+    <button
+      ref={cardRef}
+      type="button"
+      onClick={() => onSelect(project)}
+      className={`group text-left rounded-2xl bg-[#080808] border border-white/15 hover:border-white/50 overflow-hidden transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${className}`}
+      style={{
+        boxShadow: '0 20px 50px rgba(0,0,0,0.8)',
+        willChange: 'transform, box-shadow',
+      }}
+    >
+      <div className="aspect-[16/10] w-full overflow-hidden bg-black">
+        <img
+          src={project.image}
+          alt={project.title}
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          draggable={false}
+          className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 select-none"
+        />
+      </div>
+
+      <div className="p-6">
+        <div className="flex items-center justify-between gap-2 text-xs text-white/55">
+          <span>{project.category}</span>
+          <span aria-hidden="true">·</span>
+          <span className="truncate">{project.client}</span>
+        </div>
+        <h3 className="mt-2 font-display font-bold text-lg text-white group-hover:text-white/90">
+          {project.title}
+        </h3>
+        <p className="mt-2 text-sm text-white/65 line-clamp-2 leading-relaxed">
+          {project.summary}
+        </p>
+      </div>
+    </button>
+  );
+};
+
 export const SelectedWorkSection: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<WorkCategory>('All');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+
+  const mobileViewportRef = useRef<HTMLDivElement | null>(null);
+  const mobileTrackRef = useRef<HTMLDivElement | null>(null);
+  const desktopGridRef = useRef<HTMLDivElement | null>(null);
+  const wasDraggedRef = useRef(false);
 
   const filteredProjects =
     activeFilter === 'All'
       ? PROJECTS
       : PROJECTS.filter((p) => p.category === activeFilter);
 
+  const handleCardSelect = (project: ProjectItem) => {
+    if (wasDraggedRef.current) {
+      wasDraggedRef.current = false;
+      return;
+    }
+    setSelectedProject(project);
+  };
+
+  // SWIPE PORTFOLIO: Horizontal GSAP Draggable + Inertia snap on mobile (<768px)
+  useEffect(() => {
+    const viewport = mobileViewportRef.current;
+    const track = mobileTrackRef.current;
+    if (!viewport || !track || typeof window === 'undefined') return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    gsap.set(track, { x: 0 });
+
+    const setupMobileDraggable = () => {
+      const firstCard = track.firstElementChild as HTMLElement | null;
+      const cardWidth = firstCard ? firstCard.offsetWidth : 300;
+      const gap = 20;
+      const step = cardWidth + gap;
+      const maxDrag = Math.max(0, track.scrollWidth - viewport.clientWidth);
+
+      return Draggable.create(track, {
+        type: 'x',
+        inertia: true,
+        edgeResistance: 0.72,
+        dragClickables: true,
+        minimumMovement: 8,
+        allowNativeTouchScrolling: true,
+        bounds: { minX: -maxDrag, maxX: 0 },
+        snap: {
+          x: (endValue: number) => {
+            if (maxDrag <= 0) return 0;
+            const snapped = Math.round(endValue / step) * step;
+            return Math.max(-maxDrag, Math.min(0, snapped));
+          },
+        },
+        onDragStart() {
+          wasDraggedRef.current = true;
+        },
+        onThrowComplete() {
+          window.setTimeout(() => {
+            wasDraggedRef.current = false;
+          }, 80);
+        },
+      });
+    };
+
+    const instances = setupMobileDraggable();
+
+    const onResize = () => {
+      instances.forEach((d) => {
+        const firstCard = track.firstElementChild as HTMLElement | null;
+        const step = (firstCard ? firstCard.offsetWidth : 300) + 20;
+        const maxDrag = Math.max(0, track.scrollWidth - viewport.clientWidth);
+        d.applyBounds({ minX: -maxDrag, maxX: 0 });
+        d.vars.snap = {
+          x: (val: number) => Math.max(-maxDrag, Math.min(0, Math.round(val / step) * step)),
+        };
+      });
+    };
+
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      window.removeEventListener('resize', onResize);
+      instances.forEach((d) => d.kill());
+    };
+  }, [activeFilter]);
+
+  // DESKTOP DRAG-TO-SCROLL GRID: Keep 3-column grid layout intact + GSAP Draggable momentum scroll & row snap
+  useEffect(() => {
+    const grid = desktopGridRef.current;
+    if (!grid || typeof window === 'undefined') return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+    if (prefersReducedMotion || !isDesktop) return;
+
+    const proxy = document.createElement('div');
+    let startScrollY = 0;
+
+    const instances = Draggable.create(proxy, {
+      trigger: grid,
+      type: 'y',
+      inertia: true,
+      dragClickables: true,
+      minimumMovement: 10,
+      onPress() {
+        startScrollY = window.scrollY;
+        gsap.set(proxy, { y: 0 });
+      },
+      onDragStart() {
+        wasDraggedRef.current = true;
+      },
+      onDrag() {
+        window.scrollTo({ top: Math.max(0, startScrollY - this.y), behavior: 'instant' as ScrollBehavior });
+      },
+      onThrowUpdate() {
+        window.scrollTo({ top: Math.max(0, startScrollY - this.y), behavior: 'instant' as ScrollBehavior });
+      },
+      snap: {
+        y: (endVal: number) => {
+          const firstCard = grid.firstElementChild as HTMLElement | null;
+          const rowStep = firstCard ? firstCard.offsetHeight + 32 : 340;
+          return Math.round(endVal / rowStep) * rowStep;
+        },
+      },
+      onThrowComplete() {
+        window.setTimeout(() => {
+          wasDraggedRef.current = false;
+        }, 80);
+      },
+      onRelease() {
+        if (!this.isThrowing) {
+          window.setTimeout(() => {
+            wasDraggedRef.current = false;
+          }, 60);
+        }
+      },
+    });
+
+    return () => {
+      instances.forEach((d) => d.kill());
+    };
+  }, [activeFilter]);
+
   return (
     <section
       id="work"
-      className="relative w-full bg-black py-24 sm:py-32 px-5 sm:px-8 border-t border-white/10"
+      className="relative w-full bg-transparent py-24 sm:py-32 px-5 sm:px-8 border-t border-white/10"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.08 }}
-        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-        className="max-w-6xl mx-auto"
-      >
+      <div className="max-w-6xl mx-auto">
         {/* Header + Filter Controls */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
           <div>
@@ -169,46 +353,38 @@ export const SelectedWorkSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Project Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {filteredProjects.map((project) => (
-            <motion.button
-              key={project.id}
-              type="button"
-              layout
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              onClick={() => setSelectedProject(project)}
-              className="group text-left rounded-2xl bg-[#080808] border border-white/15 hover:border-white/50 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] transition-all duration-300 hover:-translate-y-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-            >
-              <div className="aspect-[16/10] w-full overflow-hidden bg-black">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-                />
-              </div>
+        {/* MOBILE (<768px): Horizontal Swipeable Portfolio Track with GSAP Inertia + Card Snap */}
+        <div ref={mobileViewportRef} className="md:hidden overflow-hidden py-2 -mx-2 px-2">
+          <div
+            ref={mobileTrackRef}
+            className="interactive-surface flex flex-nowrap gap-5 w-max touch-pan-y select-none"
+            style={{ willChange: 'transform' }}
+          >
+            {filteredProjects.map((project) => (
+              <PortfolioCard
+                key={`mobile-${project.id}`}
+                project={project}
+                onSelect={handleCardSelect}
+                className="w-[80vw] max-w-[330px] shrink-0"
+              />
+            ))}
+          </div>
+        </div>
 
-              <div className="p-6">
-                <div className="flex items-center justify-between gap-2 text-xs text-white/55">
-                  <span>{project.category}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="truncate">{project.client}</span>
-                </div>
-                <h3 className="mt-2 font-display font-bold text-lg text-white group-hover:text-white/90">
-                  {project.title}
-                </h3>
-                <p className="mt-2 text-sm text-white/65 line-clamp-2 leading-relaxed">
-                  {project.summary}
-                </p>
-              </div>
-            </motion.button>
+        {/* DESKTOP (>=768px): Original 3-Column Grid + GSAP Drag-to-Scroll with Momentum & Snap */}
+        <div
+          ref={desktopGridRef}
+          className="interactive-surface hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 cursor-grab active:cursor-grabbing select-none"
+        >
+          {filteredProjects.map((project) => (
+            <PortfolioCard
+              key={`desktop-${project.id}`}
+              project={project}
+              onSelect={handleCardSelect}
+            />
           ))}
         </div>
-      </motion.div>
+      </div>
 
       {/* Project Details Modal */}
       <AnimatePresence>
@@ -271,13 +447,17 @@ export const SelectedWorkSection: React.FC = () => {
                   <div className="text-xs text-white/60">
                     {selectedProject.deliverables.join(' · ')}
                   </div>
-                  <a
-                    href="#start-project"
-                    onClick={() => setSelectedProject(null)}
-                    className="inline-flex items-center justify-center rounded-full bg-white hover:bg-white/90 px-7 py-3 text-xs font-display font-bold uppercase tracking-wider text-black transition-transform duration-150 hover:scale-105 whitespace-nowrap shrink-0"
-                  >
-                    Start Similar Project →
-                  </a>
+                  <MagneticButton>
+                    <ShineCta lightSurface>
+                      <a
+                        href="#start-project"
+                        onClick={() => setSelectedProject(null)}
+                        className="inline-flex items-center justify-center rounded-full bg-white hover:bg-white/90 px-7 py-3 text-xs font-display font-bold uppercase tracking-wider text-black transition-colors whitespace-nowrap shrink-0"
+                      >
+                        Start Similar Project →
+                      </a>
+                    </ShineCta>
+                  </MagneticButton>
                 </div>
               </div>
             </motion.div>

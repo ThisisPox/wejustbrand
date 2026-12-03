@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { motion } from 'motion/react';
-import { BOUNCY_BUTTON_MOTION } from './BounceMotion';
+import { BOUNCY_BUTTON_MOTION, BOUNCY_TAP_MOTION } from './BounceMotion';
 import { WjbImageLogo } from './WjbLogo';
+import { MagneticButton } from './MagneticButton';
+import { ShineCta } from './GsapInteractive';
 
 interface NavbarProps {
   visible: boolean;
@@ -69,13 +71,17 @@ export const Navbar: React.FC<NavbarProps> = ({ visible }) => {
 
         {/* Zone 3: Right Black Button "Start a Project" */}
         <div className="flex items-center gap-3 shrink-0">
-          <motion.a
-            href="#start-project"
-            {...BOUNCY_BUTTON_MOTION}
-            className="hidden md:inline-flex items-center justify-center rounded-full bg-black border border-white/35 hover:border-white px-5 py-2 text-xs font-display font-bold uppercase tracking-wider text-white transition-colors whitespace-nowrap shrink-0"
-          >
-            Start a Project
-          </motion.a>
+          <MagneticButton className="hidden md:inline-block">
+            <ShineCta>
+              <motion.a
+                href="#start-project"
+                {...BOUNCY_TAP_MOTION}
+                className="inline-flex items-center justify-center rounded-full bg-black border border-white/35 hover:border-white px-5 py-2 text-xs font-display font-bold uppercase tracking-wider text-white transition-colors whitespace-nowrap shrink-0"
+              >
+                Start a Project
+              </motion.a>
+            </ShineCta>
+          </MagneticButton>
 
           <motion.button
             type="button"

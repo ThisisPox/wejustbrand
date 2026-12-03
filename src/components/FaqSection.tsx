@@ -41,15 +41,9 @@ export const FaqSection: React.FC = () => {
   return (
     <section
       id="faq"
-      className="relative w-full bg-black py-24 sm:py-32 px-5 sm:px-8 border-t border-white/10"
+      className="relative w-full bg-transparent py-24 sm:py-32 px-5 sm:px-8 border-t border-white/10"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-        className="max-w-3xl mx-auto"
-      >
+      <div className="max-w-3xl mx-auto">
         <div className="text-center mb-12 sm:mb-14">
           <p className="text-xs font-display font-bold uppercase tracking-[0.3em] text-white/55">
             Common Questions
@@ -100,7 +94,7 @@ export const FaqSection: React.FC = () => {
             );
           })}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 };

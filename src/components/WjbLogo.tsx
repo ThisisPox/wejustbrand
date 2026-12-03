@@ -5,6 +5,9 @@ import { BALL_BOUNCE_TIMES } from './BounceMotion';
 export const WJB_LOGO_IMAGE =
   '/assets/aistudio/IMG-20261202-WA4259_edit_474475992413015_bb68b4b8.jpg';
 
+export const WJB_FULL_HEADLINE_LOGO =
+  '/assets/aistudio/IMG-20261203-WA8028_5e2b831e.jpg';
+
 interface WjbImageLogoProps {
   className?: string;
   alt?: string;

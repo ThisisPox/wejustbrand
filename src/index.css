@@ -147,3 +147,32 @@
     animation: none !important;
   }
 }
+
+/* Open background areas let pointer pass through to background red ball while text/cards/buttons remain prioritized */
+main.wjb-passthrough,
+main.wjb-passthrough > section,
+main.wjb-passthrough > div {
+  pointer-events: none;
+}
+
+main.wjb-passthrough a,
+main.wjb-passthrough button,
+main.wjb-passthrough input,
+main.wjb-passthrough select,
+main.wjb-passthrough textarea,
+main.wjb-passthrough label,
+main.wjb-passthrough article,
+main.wjb-passthrough form,
+main.wjb-passthrough [role="button"],
+main.wjb-passthrough [role="tab"],
+main.wjb-passthrough [role="dialog"],
+main.wjb-passthrough h1,
+main.wjb-passthrough h2,
+main.wjb-passthrough h3,
+main.wjb-passthrough h4,
+main.wjb-passthrough p,
+main.wjb-passthrough blockquote,
+main.wjb-passthrough img,
+main.wjb-passthrough .interactive-surface {
+  pointer-events: auto;
+}

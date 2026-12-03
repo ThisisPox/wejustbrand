@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { RotateCcw } from 'lucide-react';
 import { WjbImageLogo } from './WjbLogo';
-import { BounceDrop, BOUNCY_BUTTON_MOTION } from './BounceMotion';
+import { BounceDrop, BOUNCY_BUTTON_MOTION, BOUNCY_TAP_MOTION } from './BounceMotion';
+import { MagneticButton } from './MagneticButton';
+import { ShineCta } from './GsapInteractive';
 
 interface ContactSectionProps {
   onReplayIntro: () => void;
@@ -26,7 +28,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onReplayIntro })
       id="contact"
       onPointerMove={handlePointerMove}
       onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
-      className="stage-perspective relative w-full pt-28 pb-14 sm:pt-36 sm:pb-16 px-5 sm:px-8 bg-black border-t border-white/10 overflow-hidden"
+      className="stage-perspective relative w-full pt-28 pb-14 sm:pt-36 sm:pb-16 px-5 sm:px-8 bg-transparent border-t border-white/10 overflow-hidden"
     >
       {/* 3D Perspective Stage Glow */}
       <div
@@ -34,13 +36,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onReplayIntro })
         className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[340px] rounded-full bg-[#E60000]/12 blur-[110px]"
       />
 
-      <motion.div
-        initial={{ opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-        className="max-w-4xl mx-auto text-center relative z-10"
-      >
+      <div className="max-w-4xl mx-auto text-center relative z-10">
         <div
           className="preserve-3d transition-transform duration-200 ease-out"
           style={{
@@ -88,26 +84,30 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onReplayIntro })
             className="mt-10 flex justify-center"
             style={{ transform: 'translateZ(52px)' }}
           >
-            <motion.a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              {...BOUNCY_BUTTON_MOTION}
-              className="inline-flex items-center justify-center gap-3.5 rounded-full bg-[#E60000] px-7 py-5 sm:px-12 sm:py-6 text-sm sm:text-lg font-display font-black uppercase tracking-wider text-white text-center"
-              style={{
-                boxShadow:
-                  '0 26px 65px rgba(230, 0, 0, 0.45), 0 12px 28px rgba(0, 0, 0, 0.9)',
-              }}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="w-6 h-6 sm:w-7 sm:h-7 fill-current shrink-0"
-                aria-hidden="true"
-              >
-                <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5L2 22l5.156-1.344c1.469.797 3.125 1.219 4.875 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.141-.203-1.234-1.641-1.234-3.125 0-1.484.781-2.219 1.063-2.516.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.328-.313.5-.156.172-.328.391-.469.516-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.406-.266.688-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z" />
-              </svg>
-              <span>Enquire on WhatsApp - +27 67 854 1485</span>
-            </motion.a>
+            <MagneticButton>
+              <ShineCta>
+                <motion.a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  {...BOUNCY_TAP_MOTION}
+                  className="inline-flex items-center justify-center gap-3.5 rounded-full bg-[#E60000] px-7 py-5 sm:px-12 sm:py-6 text-sm sm:text-lg font-display font-black uppercase tracking-wider text-white text-center"
+                  style={{
+                    boxShadow:
+                      '0 26px 65px rgba(230, 0, 0, 0.45), 0 12px 28px rgba(0, 0, 0, 0.9)',
+                  }}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="w-6 h-6 sm:w-7 sm:h-7 fill-current shrink-0"
+                    aria-hidden="true"
+                  >
+                    <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5L2 22l5.156-1.344c1.469.797 3.125 1.219 4.875 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.141-.203-1.234-1.641-1.234-3.125 0-1.484.781-2.219 1.063-2.516.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.328-.313.5-.156.172-.328.391-.469.516-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.406-.266.688-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z" />
+                  </svg>
+                  <span>Enquire on WhatsApp - +27 67 854 1485</span>
+                </motion.a>
+              </ShineCta>
+            </MagneticButton>
           </BounceDrop>
         </div>
 
@@ -147,7 +147,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onReplayIntro })
             </motion.button>
           </footer>
         </BounceDrop>
-      </motion.div>
+      </div>
     </section>
   );
 };

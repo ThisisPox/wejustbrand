@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { RedCircleLogo } from './WjbLogo';
-import { BALL_BOUNCE_TIMES, BounceDrop, BOUNCY_BUTTON_MOTION } from './BounceMotion';
+import { BALL_BOUNCE_TIMES, BounceDrop, BOUNCY_BUTTON_MOTION, BOUNCY_TAP_MOTION } from './BounceMotion';
+import { MagneticButton } from './MagneticButton';
+import { ShineCta, useCardHoverJoy } from './GsapInteractive';
 
 const WHATSAPP_URL =
   'https://wa.me/27678541485?text=Hi%20WE%20JUST%20BRAND%2C%20I%20want%20to%20enquire';
@@ -118,75 +120,69 @@ const DeliverableTile3D: React.FC<{
   isActive: boolean;
   onOpen: () => void;
 }> = ({ slide, index, isActive, onOpen }) => {
-  const [tileTilt, setTileTilt] = useState({ rx: 0, ry: 0 });
+  const cardRef = useRef<HTMLButtonElement | null>(null);
+  const baseShadow = isActive
+    ? '0 26px 60px rgba(0,0,0,0.95), 0 0 32px rgba(230,0,0,0.28)'
+    : '0 22px 48px rgba(0,0,0,0.92)';
+  const hoverShadow = isActive
+    ? '0 34px 72px rgba(0,0,0,0.98), 0 0 40px rgba(230,0,0,0.42)'
+    : '0 34px 72px rgba(0,0,0,0.98), 0 0 28px rgba(255,255,255,0.12)';
 
-  const handleMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTileTilt({ rx: -ny * 14, ry: nx * 16 });
-  };
+  useCardHoverJoy(cardRef, { baseShadow, hoverShadow });
 
   return (
-    <BounceDrop
-      delay={(index % 3) * 0.14}
-      dropHeight={115}
-      idleClassName={LEVITATION_CLASSES[index % 2]}
-      idleDelay={-(index * 0.55)}
-      className="stage-perspective"
-    >
-      <motion.button
-        type="button"
-        onClick={onOpen}
-        onPointerMove={handleMove}
-        onPointerLeave={() => setTileTilt({ rx: 0, ry: 0 })}
-        whileHover={{ scale: 1.03, y: -5 }}
-        whileTap={{ scaleX: 1.07, scaleY: 0.92 }}
-        transition={{ type: 'spring', stiffness: 460, damping: 16 }}
-        className={`preserve-3d group relative w-full text-left rounded-2xl bg-black border transition-colors duration-200 overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E60000] ${
-          isActive
-            ? 'border-[#E60000]'
-            : 'border-white/15 hover:border-[#E60000]'
-        }`}
-        style={{
-          transform: `rotateX(${tileTilt.rx}deg) rotateY(${tileTilt.ry}deg)`,
-          boxShadow: isActive
-            ? '0 26px 60px rgba(0,0,0,0.95), 0 0 32px rgba(230,0,0,0.28)'
-            : '0 22px 48px rgba(0,0,0,0.92)',
-        }}
+    <div className="service-card-gsap stage-perspective">
+      <div
+        className={LEVITATION_CLASSES[index % 2]}
+        style={{ animationDelay: `${-(index * 0.55)}s` }}
       >
-        {/* Image Frame */}
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-black">
-          <img
-            src={slide.image}
-            alt={slide.imageAlt}
-            referrerPolicy="no-referrer"
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/15 to-transparent"
-          />
-          <span className="absolute top-3 left-3 font-display font-bold text-[10px] tracking-[0.22em] text-white bg-black/80 border border-[#E60000]/70 px-2.5 py-1 rounded-full tabular-nums">
-            {String(index + 1).padStart(2, '0')}
-          </span>
-        </div>
-
-        {/* Caption Bar */}
-        <div className="p-5 flex items-center justify-between gap-3 bg-black border-t border-white/10">
-          <div className="min-w-0">
-            <h4 className="font-display font-black text-sm sm:text-base tracking-wide text-white uppercase truncate">
-              {slide.title}
-            </h4>
-            <p className="mt-1 text-xs text-white/60 truncate">{slide.category}</p>
+        <button
+          ref={cardRef}
+          type="button"
+          onClick={onOpen}
+          className={`preserve-3d group relative w-full text-left rounded-2xl bg-black border transition-colors duration-200 overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E60000] ${
+            isActive
+              ? 'border-[#E60000]'
+              : 'border-white/15 hover:border-[#E60000]'
+          }`}
+          style={{
+            boxShadow: baseShadow,
+            willChange: 'transform, box-shadow',
+          }}
+        >
+          {/* Image Frame */}
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-black">
+            <img
+              src={slide.image}
+              alt={slide.imageAlt}
+              referrerPolicy="no-referrer"
+              loading="lazy"
+              className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/15 to-transparent"
+            />
+            <span className="absolute top-3 left-3 font-display font-bold text-[10px] tracking-[0.22em] text-white bg-black/80 border border-[#E60000]/70 px-2.5 py-1 rounded-full tabular-nums">
+              {String(index + 1).padStart(2, '0')}
+            </span>
           </div>
-          <span className="text-xs font-display font-bold uppercase tracking-wider text-[#E60000] shrink-0 transition-transform duration-200 group-hover:translate-x-1">
-            View →
-          </span>
-        </div>
-      </motion.button>
-    </BounceDrop>
+
+          {/* Caption Bar */}
+          <div className="p-5 flex items-center justify-between gap-3 bg-black border-t border-white/10">
+            <div className="min-w-0">
+              <h4 className="font-display font-black text-sm sm:text-base tracking-wide text-white uppercase truncate">
+                {slide.title}
+              </h4>
+              <p className="mt-1 text-xs text-white/60 truncate">{slide.category}</p>
+            </div>
+            <span className="text-xs font-display font-bold uppercase tracking-wider text-[#E60000] shrink-0 transition-transform duration-200 group-hover:translate-x-1">
+              View →
+            </span>
+          </div>
+        </button>
+      </div>
+    </div>
   );
 };
 
@@ -268,7 +264,7 @@ export const ServicesSlideshow: React.FC = () => {
   return (
     <section
       id="services"
-      className="relative w-full bg-black border-t border-white/10 overflow-hidden"
+      className="relative w-full bg-transparent border-t border-white/10 overflow-hidden"
     >
       {/* Hidden programmatic WhatsApp anchor for Swipe Right / ArrowLeft */}
       <a
@@ -283,16 +279,12 @@ export const ServicesSlideshow: React.FC = () => {
       </a>
 
       {/* PART 1: Full-Screen 3D Right-to-Left Services Slideshow */}
-      <motion.div
-        initial={{ opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.08 }}
-        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+      <div
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerMove={handlePointerMove}
         onPointerLeave={() => setMouseTilt({ rx: 0, ry: 0 })}
-        className="stage-perspective relative min-h-screen w-full flex flex-col justify-between py-20 sm:py-24 px-5 sm:px-8 select-none touch-pan-y"
+        className="interactive-surface stage-perspective relative min-h-screen w-full flex flex-col justify-between py-20 sm:py-24 px-5 sm:px-8 select-none touch-pan-y"
       >
         {/* Top Section Header & Counter — Ball Bounce In */}
         <div className="max-w-6xl w-full mx-auto flex items-center justify-between gap-4 z-10">
@@ -493,7 +485,7 @@ export const ServicesSlideshow: React.FC = () => {
             </div>
           </div>
         </BounceDrop>
-      </motion.div>
+      </div>
 
       {/* PART 2: All 9 Animated Service Deliverables Under Services */}
       <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-24 sm:pb-32">
@@ -506,7 +498,9 @@ export const ServicesSlideshow: React.FC = () => {
           </h3>
         </BounceDrop>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8">
+        <div
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8"
+        >
           {SLIDES.map((item, idx) => (
             <DeliverableTile3D
               key={item.id}
@@ -582,29 +576,37 @@ export const ServicesSlideshow: React.FC = () => {
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                  <motion.button
-                    type="button"
-                    onClick={() => {
-                      const idx = SLIDES.findIndex((s) => s.id === lightboxSlide.id);
-                      if (idx >= 0) setVirtualIndex(idx);
-                      setLightboxSlide(null);
-                      document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    {...BOUNCY_BUTTON_MOTION}
-                    className="rounded-full bg-black border border-white/25 hover:border-[#E60000] px-6 py-3 text-xs font-display font-bold uppercase tracking-wider text-white transition-colors cursor-pointer"
-                  >
-                    Focus in 3D Stage
-                  </motion.button>
+                  <MagneticButton>
+                    <ShineCta>
+                      <motion.button
+                        type="button"
+                        onClick={() => {
+                          const idx = SLIDES.findIndex((s) => s.id === lightboxSlide.id);
+                          if (idx >= 0) setVirtualIndex(idx);
+                          setLightboxSlide(null);
+                          document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                        {...BOUNCY_TAP_MOTION}
+                        className="rounded-full bg-black border border-white/25 hover:border-[#E60000] px-6 py-3 text-xs font-display font-bold uppercase tracking-wider text-white transition-colors cursor-pointer"
+                      >
+                        Focus in 3D Stage
+                      </motion.button>
+                    </ShineCta>
+                  </MagneticButton>
 
-                  <motion.a
-                    href={WHATSAPP_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    {...BOUNCY_BUTTON_MOTION}
-                    className="rounded-full bg-[#E60000] px-7 py-3 text-xs font-display font-bold uppercase tracking-wider text-white"
-                  >
-                    Enquire on WhatsApp
-                  </motion.a>
+                  <MagneticButton>
+                    <ShineCta>
+                      <motion.a
+                        href={WHATSAPP_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        {...BOUNCY_TAP_MOTION}
+                        className="inline-flex rounded-full bg-[#E60000] px-7 py-3 text-xs font-display font-bold uppercase tracking-wider text-white"
+                      >
+                        Enquire on WhatsApp
+                      </motion.a>
+                    </ShineCta>
+                  </MagneticButton>
                 </div>
               </div>
             </motion.div>

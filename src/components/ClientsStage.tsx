@@ -1,5 +1,4 @@
 import React, { useRef } from 'react';
-import { motion } from 'motion/react';
 
 interface ClientLogo {
   id: number;
@@ -121,7 +120,7 @@ export const ClientsStage: React.FC = () => {
       id="clients"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative w-full bg-black py-24 sm:py-28 overflow-hidden border-t border-white/10"
+      className="relative w-full bg-transparent py-24 sm:py-28 overflow-hidden border-t border-white/10"
     >
       {/* Mouse-Following Soft White Spotlight (GPU transform only, Clients section only) */}
       <div
@@ -135,14 +134,7 @@ export const ClientsStage: React.FC = () => {
         }}
       />
 
-      {/* Smooth Scroll Fade-Up Container */}
-      <motion.div
-        initial={{ opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10"
-      >
+      <div className="relative z-10">
         <div className="text-center px-5 mb-12 sm:mb-14">
           <p className="text-xs font-display font-bold uppercase tracking-[0.32em] text-white/55">
             Featured Partners
@@ -153,7 +145,7 @@ export const ClientsStage: React.FC = () => {
         </div>
 
         {/* Seamless Infinite Left-to-Right Marquee (Pause on Hover, Zero Gaps) */}
-        <div className="marquee-wrapper relative w-full overflow-hidden">
+        <div className="interactive-surface marquee-wrapper relative w-full overflow-hidden">
           {/* Soft black edge fades */}
           <div
             aria-hidden="true"
@@ -180,7 +172,7 @@ export const ClientsStage: React.FC = () => {
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 };

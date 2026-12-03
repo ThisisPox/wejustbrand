@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
+import { ShineCta } from './GsapInteractive';
 
 interface TipArticle {
   id: string;
@@ -52,15 +53,9 @@ export const TipsSection: React.FC = () => {
   return (
     <section
       id="tips"
-      className="relative w-full bg-black py-24 sm:py-32 px-5 sm:px-8 border-t border-white/10"
+      className="relative w-full bg-transparent py-24 sm:py-32 px-5 sm:px-8 border-t border-white/10"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-        className="max-w-6xl mx-auto"
-      >
+      <div className="max-w-6xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-16">
           <p className="text-xs font-display font-bold uppercase tracking-[0.3em] text-white/55">
             Insights
@@ -106,7 +101,7 @@ export const TipsSection: React.FC = () => {
             </article>
           ))}
         </div>
-      </motion.div>
+      </div>
 
       {/* Article Reader Modal */}
       <AnimatePresence>
@@ -162,13 +157,15 @@ export const TipsSection: React.FC = () => {
                   ))}
                 </div>
                 <div className="pt-4 border-t border-white/10">
-                  <a
-                    href="#start-project"
-                    onClick={() => setActiveArticle(null)}
-                    className="inline-flex items-center justify-center rounded-full bg-white hover:bg-white/90 px-7 py-3 text-xs font-display font-bold uppercase tracking-wider text-black transition-transform duration-150 hover:scale-105"
-                  >
-                    Start a Project →
-                  </a>
+                  <ShineCta lightSurface>
+                    <a
+                      href="#start-project"
+                      onClick={() => setActiveArticle(null)}
+                      className="inline-flex items-center justify-center rounded-full bg-white hover:bg-white/90 px-7 py-3 text-xs font-display font-bold uppercase tracking-wider text-black transition-colors"
+                    >
+                      Start a Project →
+                    </a>
+                  </ShineCta>
                 </div>
               </div>
             </motion.div>

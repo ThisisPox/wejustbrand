@@ -2,6 +2,8 @@ import { useCallback, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { MarqueeStrip } from './components/MarqueeStrip';
+import { ScrollRedBall } from './components/ScrollRedBall';
 import { ServicesSlideshow } from './components/ServicesSlideshow';
 import { SelectedWorkSection } from './components/SelectedWorkSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
@@ -34,15 +36,19 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen w-full bg-black text-white">
+      <div className="relative min-h-screen w-full bg-black text-white">
+        <ScrollRedBall introDone={introDone} introKey={introKey} />
+
         <Navbar visible={introDone} />
 
-        <main>
+        <main className="wjb-passthrough relative z-10">
           <HeroSection
             introKey={introKey}
             onIntroComplete={handleIntroComplete}
             onExploreClick={handleExploreClick}
           />
+
+          <MarqueeStrip />
 
           <ServicesSlideshow />
 
